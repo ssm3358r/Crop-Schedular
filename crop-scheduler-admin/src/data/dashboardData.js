@@ -1,0 +1,222 @@
+export const dashboardStats = [
+  {
+    id: 'farmers',
+    title: 'Farmers',
+    value: '1,248',
+    percentage: '+12.5%',
+    trend: 'up',
+  },
+  {
+    id: 'products',
+    title: 'Products',
+    value: '86',
+    percentage: '+8.2%',
+    trend: 'up',
+  },
+  {
+    id: 'videos',
+    title: 'Videos',
+    value: '34',
+    percentage: '+5.4%',
+    trend: 'up',
+  },
+  {
+    id: 'posts',
+    title: 'Posts',
+    value: '112',
+    percentage: '-2.1%',
+    trend: 'down',
+  },
+]
+
+export const quickActions = [
+  {
+    id: 'upload-video',
+    title: 'Upload Video',
+    description: 'Share farming tutorials and guides',
+    path: '/videos',
+  },
+  {
+    id: 'create-post',
+    title: 'Create Post',
+    description: 'Publish community updates',
+    path: '/posts',
+  },
+  {
+    id: 'add-product',
+    title: 'Add Product',
+    description: 'List seeds, tools, and supplies',
+    path: '/products',
+  },
+  {
+    id: 'view-farmers',
+    title: 'View Farmers',
+    description: 'Browse registered farmer profiles',
+    path: '/farmers',
+  },
+]
+
+export const recentVideos = [
+  {
+    id: 1,
+    title: 'Organic Pest Control Methods',
+    category: 'Crop Care',
+    views: '2,840',
+    duration: '12:34',
+    status: 'Published',
+    thumbnailColor: '#E8F5E9',
+  },
+  {
+    id: 2,
+    title: 'Drip Irrigation Setup Guide',
+    category: 'Irrigation',
+    views: '1,920',
+    duration: '18:05',
+    status: 'Published',
+    thumbnailColor: '#E3F2FD',
+  },
+  {
+    id: 3,
+    title: 'Seasonal Wheat Sowing Tips',
+    category: 'Seasonal',
+    views: '980',
+    duration: '09:42',
+    status: 'Draft',
+    thumbnailColor: '#FFF3E0',
+  },
+  {
+    id: 4,
+    title: 'Soil Testing at Home',
+    category: 'Soil Health',
+    views: '1,450',
+    duration: '14:18',
+    status: 'Published',
+    thumbnailColor: '#F3E5F5',
+  },
+  {
+    id: 5,
+    title: 'Greenhouse Tomato Cultivation',
+    category: 'Greenhouse',
+    views: '760',
+    duration: '22:10',
+    status: 'Pending',
+    thumbnailColor: '#E0F2F1',
+  },
+]
+
+export const recentPosts = [
+  {
+    id: 1,
+    title: 'Monsoon Crop Planning Checklist',
+    author: 'Admin Team',
+    createdDate: 'Jul 2, 2026',
+    status: 'Published',
+    likes: 142,
+    comments: 28,
+    imageColor: '#E8F5E9',
+  },
+  {
+    id: 2,
+    title: 'New Fertilizer Subsidy Announced',
+    author: 'Policy Desk',
+    createdDate: 'Jul 1, 2026',
+    status: 'Published',
+    likes: 89,
+    comments: 15,
+    imageColor: '#E3F2FD',
+  },
+  {
+    id: 3,
+    title: 'Weekly Market Price Update',
+    author: 'Market Insights',
+    createdDate: 'Jun 30, 2026',
+    status: 'Draft',
+    likes: 0,
+    comments: 0,
+    imageColor: '#FFF3E0',
+  },
+  {
+    id: 4,
+    title: 'Community Meetup — Pune Region',
+    author: 'Community Manager',
+    createdDate: 'Jun 28, 2026',
+    status: 'Scheduled',
+    likes: 56,
+    comments: 12,
+    imageColor: '#F3E5F5',
+  },
+  {
+    id: 5,
+    title: 'Success Story: Ravi\'s Organic Farm',
+    author: 'Editorial Team',
+    createdDate: 'Jun 25, 2026',
+    status: 'Published',
+    likes: 210,
+    comments: 45,
+    imageColor: '#E0F2F1',
+  },
+]
+
+export const activityTimeline = [
+  {
+    id: 1,
+    type: 'video',
+    title: 'Video uploaded',
+    description: 'Organic Pest Control Methods was published to the library',
+    time: '2 hours ago',
+    actor: 'Admin Team',
+  },
+  {
+    id: 2,
+    type: 'product',
+    title: 'Product added',
+    description: 'Hybrid Tomato Seeds — 500g pack listed in the catalog',
+    time: '5 hours ago',
+    actor: 'Inventory Manager',
+  },
+  {
+    id: 3,
+    type: 'farmer',
+    title: 'Farmer registered',
+    description: 'Anita Deshmukh joined from Nashik district',
+    time: 'Yesterday',
+    actor: 'Onboarding',
+  },
+  {
+    id: 4,
+    type: 'post',
+    title: 'Post published',
+    description: 'Monsoon Crop Planning Checklist went live for all farmers',
+    time: 'Yesterday',
+    actor: 'Editorial Team',
+  },
+  {
+    id: 5,
+    type: 'video',
+    title: 'Video uploaded',
+    description: 'Drip Irrigation Setup Guide added to the video library',
+    time: '2 days ago',
+    actor: 'Content Team',
+  },
+  {
+    id: 6,
+    type: 'product',
+    title: 'Product added',
+    description: 'Organic Neem Oil — 1L bottle added to crop care products',
+    time: '3 days ago',
+    actor: 'Inventory Manager',
+  },
+]
+
+export const analyticsPlaceholders = [
+  {
+    id: 'farmer-growth',
+    title: 'Farmer Growth',
+    description: 'Monthly registration trends',
+  },
+  {
+    id: 'product-categories',
+    title: 'Product Categories',
+    description: 'Distribution across product types',
+  },
+]
