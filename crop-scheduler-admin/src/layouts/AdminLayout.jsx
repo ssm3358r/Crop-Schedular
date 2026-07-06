@@ -26,14 +26,11 @@ function AdminLayout() {
         component="main"
         sx={{
           flexGrow: 1,
-          width: { xs: '100%', md: `calc(100% - ${drawerWidth}px)` },
-          maxWidth: '100vw',
-          ml: { md: `${drawerWidth}px` },
           minHeight: '100vh',
           overflow: 'auto',
           overflowX: 'hidden',
-          px: { xs: 1.5, sm: 2, md: 3 },
-          py: { xs: 2, sm: 3 },
+          px: 6,
+          py: 6,
         }}
       >
         <Toolbar sx={{ minHeight: { xs: '64px !important', sm: `${navbarHeight}px !important` } }} />

@@ -22,7 +22,7 @@ import {
   Typography,
 } from '@mui/material'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { drawerWidth } from '@/constants/theme.js'
+import { drawerWidth, navbarHeight } from '@/constants/theme.js'
 
 const menuItems = [
   { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
@@ -94,6 +94,32 @@ function Sidebar({ mobileOpen, onClose, variant }) {
       </Box>
     </Box>
   )
+
+  // For desktop (permanent) variant render a normal Box so it participates
+  // in the flex layout and does not force extra offsets. For mobile/temporary
+  // use the Drawer as before.
+  if (variant === 'permanent') {
+    return (
+      <Box
+        component="nav"
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          boxSizing: 'border-box',
+          borderRight: '1px solid rgba(15, 23, 42, 0.08)',
+          // Stick to the very top of the viewport; content inside will
+          // be pushed down by padding so it doesn't hide behind the AppBar.
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          bgcolor: 'background.paper',
+          overflowY: 'auto',
+        }}
+      >
+        {drawerContent}
+      </Box>
+    )
+  }
 
   return (
     <Drawer
