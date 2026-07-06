@@ -1,32 +1,31 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HeroCard } from '@/components/HeroCard';
-import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
+import { HeroCard } from '@/components/HeroCard';
+import { HomeDashboard } from '@/components/home/HomeDashboard';
+import type { FeatureItem, HomeIconName, NavItem, ProductItem } from '@/components/home/types';
 
 const icons = {
-  advisory: { ios: 'leaf.fill', android: 'grass', web: 'grass' },
-  arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
-  bell: { ios: 'bell.fill', android: 'notifications', web: 'notifications' },
-  home: { ios: 'house.fill', android: 'home', web: 'home' },
-  learning: { ios: 'play.circle.fill', android: 'play_circle', web: 'play_circle' },
-  play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
-  product: { ios: 'testtube.2', android: 'science', web: 'science' },
-  products: { ios: 'testtube.2', android: 'inventory_2', web: 'inventory_2' },
-  profile: { ios: 'person.fill', android: 'person', web: 'person' },
-  videos: { ios: 'play.rectangle.fill', android: 'smart_display', web: 'smart_display' },
-  logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  advisory: 'sprout',
+  arrow: 'arrow-right',
+  bell: 'bell-outline',
+  home: 'leaf',
+  learning: 'video-outline',
+  play: 'play-circle',
+  product: 'flask-outline',
+  products: 'shopping-outline',
+  profile: 'account-circle-outline',
+  videos: 'video-outline',
+} satisfies Record<string, HomeIconName>;
 
-const features = [
+const features: FeatureItem[] = [
   {
     icon: icons.advisory,
     title: 'Crop Advisory',
-    subtitle: 'Pest | Disease | Nutrition',
+    subtitle: 'Pest • Disease • Nutrition',
     description: 'Get stage-wise crop recommendations for Cotton and Chilli.',
     color: colors.mint,
     accent: colors.primary,
@@ -61,7 +60,31 @@ const videos = [
   { title: 'Balanced nutrition for better yield', duration: '04:38', color: colors.sky },
 ];
 
-const navItems = [
+const products: ProductItem[] = [
+  {
+    category: 'Insecticide',
+    name: 'FPS Guard',
+    description: 'Targeted protection for sucking pests.',
+    color: colors.mint,
+    icon: 'bug-outline',
+  },
+  {
+    category: 'Nutrition',
+    name: 'Grow Max',
+    description: 'Balanced micronutrients for crop vigor.',
+    color: colors.peach,
+    icon: 'sprout',
+  },
+  {
+    category: 'Fungicide',
+    name: 'Shield Pro',
+    description: 'Preventive care for common leaf disease.',
+    color: colors.sky,
+    icon: 'shield-check-outline',
+  },
+];
+
+const navItems: NavItem[] = [
   { label: 'Home', icon: icons.home, active: true },
   { label: 'Advisory', icon: icons.advisory },
   { label: 'Videos', icon: icons.videos },
@@ -74,11 +97,11 @@ function AppIcon({
   size = 22,
   color = colors.primary,
 }: {
-  name: SymbolViewProps['name'];
+  name: HomeIconName;
   size?: number;
   color?: string;
 }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 function FeatureIllustration({ accent }: { accent: string }) {
@@ -121,20 +144,22 @@ function VideoThumb({ color }: { color: string }) {
 }
 
 export default function HomeScreen() {
-  const { session, logout } = useAuth();
-  const firstName = session?.user.first_name?.trim();
-  const fallbackName = session?.user.farmer_profile?.name?.trim();
-  const displayName = firstName || fallbackName || 'Farmer';
-  const isGuest = !session;
-
-  async function handleLogout() {
-    await logout();
-    router.replace('/welcome');
-  }
+  return (
+    <HomeDashboard
+      features={features}
+      advisories={advisories}
+      videos={videos}
+      products={products}
+      navItems={navItems}
+    />
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} style={styles.screen}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        style={styles.screen}>
         <View style={styles.header}>
           <View style={styles.logoWrap}>
             <View style={styles.logoMark}>
@@ -145,25 +170,16 @@ export default function HomeScreen() {
               <Text style={styles.appTag}>Smart crop care</Text>
             </View>
           </View>
-          <View style={styles.headerActions}>
-            {!isGuest ? (
-              <Pressable style={styles.logoutButton} onPress={handleLogout}>
-                <AppIcon name={icons.logout} size={18} color={colors.text} />
-              </Pressable>
-            ) : null}
-            <Pressable style={styles.notificationButton}>
-              <AppIcon name={icons.bell} size={20} color={colors.text} />
-              <View style={styles.notificationDot} />
-            </Pressable>
-          </View>
+          <Pressable style={styles.notificationButton}>
+            <AppIcon name={icons.bell} size={20} color={colors.text} />
+            <View style={styles.notificationDot} />
+          </Pressable>
         </View>
 
         <View style={styles.greetingBlock}>
-          <Text style={styles.greeting}>Good Morning</Text>
-          <Text style={styles.welcome}>Welcome, {displayName}</Text>
-          <Text style={styles.subtitle}>
-            {isGuest ? 'Explore the app or sign in to save your profile.' : 'Your account is connected and ready.'}
-          </Text>
+          <Text style={styles.greeting}>Good Morning 👋</Text>
+          <Text style={styles.welcome}>Welcome, Mohit</Text>
+          <Text style={styles.subtitle}>Let&apos;s keep your crops healthy today.</Text>
         </View>
 
         <HeroCard
@@ -181,12 +197,12 @@ export default function HomeScreen() {
           {features.map((feature) => (
             <Pressable
               key={feature.title}
+              style={styles.featureCard}
               onPress={() => {
                 if (feature.title === 'Crop Advisory') {
                   router.push('/select-crop');
                 }
-              }}
-              style={styles.featureCard}>
+              }}>
               <View style={styles.featureTop}>
                 <View style={[styles.featureIcon, { backgroundColor: feature.color }]}>
                   <AppIcon name={feature.icon} color={feature.accent} />
@@ -207,7 +223,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Latest Advisory</Text>
           <Text style={styles.sectionAction}>View all</Text>
         </View>
-        <ScrollView contentContainerStyle={styles.horizontalList} horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
           {advisories.map((item) => (
             <View key={item.title} style={styles.advisoryCard}>
               <PestImage tint={item.tint} pest={item.pest} />
@@ -244,14 +260,7 @@ export default function HomeScreen() {
 
       <View style={styles.bottomNav}>
         {navItems.map((item) => (
-          <Pressable
-            key={item.label}
-            style={[styles.navItem, item.active && styles.navItemActive]}
-            onPress={() => {
-              if (item.label === 'Profile') {
-                router.push('/profile');
-              }
-            }}>
+          <Pressable key={item.label} style={[styles.navItem, item.active && styles.navItemActive]}>
             <AppIcon name={item.icon} size={20} color={item.active ? '#FFFFFF' : colors.inactive} />
             <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
           </Pressable>
@@ -288,11 +297,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 22,
   },
-  headerActions: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 10,
-  },
   logoWrap: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -324,17 +328,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 0,
     marginTop: 2,
-  },
-  logoutButton: {
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.line,
-    borderRadius: 18,
-    borderWidth: 1,
-    height: 48,
-    justifyContent: 'center',
-    width: 48,
-    ...shadow,
   },
   notificationButton: {
     alignItems: 'center',
@@ -382,6 +375,46 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 22,
     marginTop: 4,
+  },
+  banner: {
+    borderColor: colors.line,
+    borderRadius: 20,
+    borderWidth: 1,
+    flexDirection: 'row',
+    minHeight: 176,
+    overflow: 'hidden',
+    padding: 18,
+    ...shadow,
+  },
+  bannerCopy: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+    zIndex: 2,
+  },
+  bannerTitle: {
+    color: colors.text,
+    fontSize: 23,
+    fontWeight: '900',
+    letterSpacing: 0,
+    lineHeight: 29,
+    maxWidth: 210,
+  },
+  primaryButton: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primary,
+    borderRadius: 18,
+    flexDirection: 'row',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 18,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 0,
   },
   featureGrid: {
     gap: 14,
@@ -594,9 +627,9 @@ const styles = StyleSheet.create({
   viewButton: {
     backgroundColor: colors.mint,
     borderRadius: 13,
-    justifyContent: 'center',
     minHeight: 32,
     paddingHorizontal: 14,
+    justifyContent: 'center',
   },
   viewButtonText: {
     color: colors.primary,
@@ -730,8 +763,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     flex: 1,
     gap: 4,
-    justifyContent: 'center',
     minHeight: 58,
+    justifyContent: 'center',
   },
   navItemActive: {
     backgroundColor: colors.primary,

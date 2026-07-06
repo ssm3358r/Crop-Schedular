@@ -2,6 +2,14 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+const colors = {
+  primary: '#2E7D32',
+  text: '#1F2937',
+  muted: '#6B7280',
+  card: '#FFFFFF',
+  line: '#E5E7EB',
+};
+
 type AdvisoryCategoryCardProps = {
   title: string;
   description: string;
@@ -14,20 +22,12 @@ type AdvisoryCategoryCardProps = {
   onPress: () => void;
 };
 
-const colors = {
-  primary: '#2E7D32',
-  text: '#1F2937',
-  muted: '#6B7280',
-  card: '#FFFFFF',
-  line: '#E5E7EB',
-};
-
 const shadow = {
   shadowColor: '#17231A',
-  shadowOffset: { width: 0, height: 12 },
-  shadowOpacity: 0.1,
-  shadowRadius: 22,
-  elevation: 7,
+  shadowOffset: { width: 0, height: 8 },
+  shadowOpacity: 0.08,
+  shadowRadius: 14,
+  elevation: 4,
 };
 
 function hexToRgba(hex: string, alpha: number) {
@@ -56,17 +56,17 @@ export function AdvisoryCategoryCard({
   return (
     <Animated.View style={animatedStyle}>
       <Pressable
-        android_ripple={{ color: hexToRgba(color, 0.12), borderless: false }}
+        android_ripple={{ color: hexToRgba(color, 0.16), borderless: false }}
         onPress={onPress}
         onPressIn={() => {
-          scale.value = withSpring(0.985, { damping: 16, stiffness: 260 });
+          scale.value = withSpring(0.97, { damping: 16, stiffness: 260 });
         }}
         onPressOut={() => {
           scale.value = withSpring(1, { damping: 16, stiffness: 260 });
         }}
-        style={[styles.card, title === 'Nutrition Management' && styles.nutritionBorder]}>
+        style={styles.card}>
         <View style={styles.topRow}>
-          <View style={[styles.iconBox, { backgroundColor: color }]}>{icon}</View>
+          <View style={[styles.iconBox, { backgroundColor: hexToRgba(color, 0.14) }]}>{icon}</View>
 
           <View style={styles.copy}>
             <Text style={styles.title}>{title}</Text>
@@ -77,16 +77,6 @@ export function AdvisoryCategoryCard({
             <Text style={styles.arrowText}>→</Text>
           </View>
         </View>
-
-        <View style={[styles.featureGrid, { backgroundColor: hexToRgba(color, 0.075) }]}>
-          {features.map((feature, index) => (
-            <View key={feature.label} style={styles.featureCell}>
-              <View style={styles.featureIcon}>{feature.icon}</View>
-              <Text style={styles.featureText}>{feature.label}</Text>
-              {index < features.length - 1 ? <View style={styles.divider} /> : null}
-            </View>
-          ))}
-        </View>
       </Pressable>
     </Animated.View>
   );
@@ -95,95 +85,59 @@ export function AdvisoryCategoryCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderColor: 'rgba(31,41,55,0.06)',
-    borderRadius: 24,
-    borderWidth: 1,
-    marginBottom: 18,
-    padding: 20,
+    borderRadius: 22,
+    marginBottom: 0,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     ...shadow,
-  },
-  nutritionBorder: {
-    borderColor: '#37A36A',
   },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 16,
+    gap: 14,
   },
   iconBox: {
     alignItems: 'center',
-    borderRadius: 14,
-    height: 72,
-    justifyContent: 'center',
-    width: 72,
-  },
-  copy: {
-    flex: 1,
-    paddingRight: 4,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 21,
-    fontWeight: '800',
-    letterSpacing: 0,
-    lineHeight: 27,
-  },
-  description: {
-    color: colors.muted,
-    fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 0,
-    lineHeight: 23,
-    marginTop: 8,
-  },
-  arrowButton: {
-    alignItems: 'center',
-    backgroundColor: '#DDF2E8',
-    borderRadius: 24,
+    borderRadius: 16,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
-  arrowText: {
-    color: '#0F5132',
-    fontSize: 30,
-    fontWeight: '600',
-    lineHeight: 34,
-  },
-  featureGrid: {
-    borderRadius: 20,
-    flexDirection: 'row',
-    marginTop: 24,
-    minHeight: 128,
-    overflow: 'hidden',
-    paddingVertical: 18,
-  },
-  featureCell: {
-    alignItems: 'center',
+  copy: {
     flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
   },
-  featureIcon: {
-    alignItems: 'center',
-    height: 34,
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  featureText: {
+  title: {
     color: colors.text,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '500',
     letterSpacing: 0,
-    lineHeight: 17,
-    textAlign: 'center',
+    lineHeight: 22,
   },
-  divider: {
-    backgroundColor: colors.line,
-    bottom: 18,
-    position: 'absolute',
-    right: 0,
-    top: 18,
-    width: 1,
+  description: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: '400',
+    letterSpacing: 0,
+    lineHeight: 18,
+    marginTop: 3,
+  },
+  arrowButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: 23,
+    height: 46,
+    justifyContent: 'center',
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    width: 46,
+    elevation: 4,
+  },
+  arrowText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '600',
+    lineHeight: 20,
   },
 });
