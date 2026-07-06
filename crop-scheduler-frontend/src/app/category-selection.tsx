@@ -1,13 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdvisoryCategoryCard } from '@/components/AdvisoryCategoryCard';
+import { colors } from '@/constants/colors';
+import type { HomeIconName } from '@/components/home/types';
 
 type CropId = 'cotton' | 'chilli';
 type CategoryId = 'pest' | 'disease' | 'nutrition';
@@ -17,39 +18,30 @@ type AdvisoryCategory = {
   title: string;
   description: string;
   color: string;
-  iconName: SymbolViewProps['name'];
+  iconName: HomeIconName;
   features: Array<{
     label: string;
-    iconName: SymbolViewProps['name'];
+    iconName: HomeIconName;
   }>;
 };
 
-const colors = {
-  background: '#F6F8F2',
-  primary: '#2E7D32',
-  darkGreen: '#0F5132',
-  text: '#1F2937',
-  muted: '#6B7280',
-  card: '#FFFFFF',
-};
-
 const icons = {
-  advisory: { ios: 'leaf.fill', android: 'grass', web: 'grass' },
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  cotton: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
-  disease: { ios: 'allergens.fill', android: 'coronavirus', web: 'coronavirus' },
-  dosage: { ios: 'takeoutbag.and.cup.and.straw.fill', android: 'inventory_2', web: 'inventory_2' },
-  fungus: { ios: 'shield.lefthalf.filled', android: 'health_and_safety', web: 'health_and_safety' },
-  home: { ios: 'house.fill', android: 'home', web: 'home' },
-  leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
-  nutrition: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' },
-  pest: { ios: 'ladybug.fill', android: 'pest_control', web: 'pest_control' },
-  play: { ios: 'play.rectangle.fill', android: 'smart_display', web: 'smart_display' },
-  product: { ios: 'testtube.2', android: 'inventory_2', web: 'inventory_2' },
-  profile: { ios: 'person.fill', android: 'person', web: 'person' },
-  settings: { ios: 'gearshape.fill', android: 'settings', web: 'settings' },
-  symptoms: { ios: 'leaf.arrow.triangle.circlepath', android: 'compost', web: 'compost' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  advisory: 'sprout',
+  back: 'chevron-left',
+  cotton: 'leaf',
+  disease: 'virus-outline',
+  dosage: 'flask-outline',
+  fungus: 'shield-check-outline',
+  home: 'home-outline',
+  leaf: 'leaf',
+  nutrition: 'water-outline',
+  pest: 'bug-outline',
+  play: 'play-circle-outline',
+  product: 'shopping-outline',
+  profile: 'account-outline',
+  settings: 'cog-outline',
+  symptoms: 'clipboard-pulse-outline',
+} satisfies Record<string, HomeIconName>;
 
 const stageLabels: Record<string, string> = {
   'early-growth': 'Early Growth',
@@ -120,11 +112,11 @@ function AppIcon({
   size = 22,
   color = colors.primary,
 }: {
-  name: SymbolViewProps['name'];
+  name: HomeIconName;
   size?: number;
   color?: string;
 }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 function HeroChip({ label, icon }: { label: string; icon: ReactNode }) {
@@ -138,29 +130,17 @@ function HeroChip({ label, icon }: { label: string; icon: ReactNode }) {
 
 function HeroHeader({ cropName, stageName }: { cropName: string; stageName: string }) {
   return (
-    <Animated.View entering={FadeInDown.duration(360)}>
-      <LinearGradient colors={[colors.darkGreen, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroCard}>
-        <View style={[styles.decorCircle, styles.decorCircleLarge]} />
-        <View style={[styles.decorCircle, styles.decorCircleMedium]} />
-        <View style={[styles.decorCircle, styles.decorCircleSmall]} />
-
-        <View style={styles.heroTopRow}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>CROP ADVISORY</Text>
-          </View>
-          <Pressable android_ripple={{ color: 'rgba(255,255,255,0.18)', borderless: true }} style={styles.settingsButton}>
-            <AppIcon name={icons.settings} size={28} color="#FFFFFF" />
-          </Pressable>
+    <Animated.View entering={FadeInDown.duration(320)}>
+      <LinearGradient colors={['#2E7D32', '#43A047']} style={styles.heroCard}>
+        <View style={styles.heroCopy}>
+          <Text style={styles.heroEyebrow}>CROP ADVISORY</Text>
+          <Text style={styles.heroTitle}>{stageName}</Text>
+          <Text style={styles.heroSubtitle}>{cropName} • Stage-wise recommendations</Text>
         </View>
 
-        <Text style={styles.heroTitle}>{stageName}</Text>
-        <Text style={styles.heroSubtitle}>
-          {cropName} • tailored guidance for this growth stage.
-        </Text>
-
         <View style={styles.heroChipRow}>
-          <HeroChip label={cropName} icon={<AppIcon name={icons.cotton} size={21} color="#FFFFFF" />} />
-          <HeroChip label={stageName} icon={<AppIcon name={icons.advisory} size={21} color="#FFFFFF" />} />
+          <HeroChip label={cropName} icon={<AppIcon name={icons.cotton} size={12} color="#FFFFFF" />} />
+          <HeroChip label={stageName} icon={<AppIcon name={icons.advisory} size={12} color="#FFFFFF" />} />
         </View>
       </LinearGradient>
     </Animated.View>
@@ -191,7 +171,10 @@ export default function CategorySelectionScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <HeroHeader cropName={cropName} stageName={stageName} />
 
-        <Text style={styles.sectionTitle}>What would you like help with today?</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Choose Advisory</Text>
+          <Text style={styles.sectionSubtitle}>Select one category to explore detailed recommendations.</Text>
+        </View>
 
         <View style={styles.cards}>
           {categories.map((category, index) => (
@@ -200,10 +183,10 @@ export default function CategorySelectionScreen() {
                 title={category.title}
                 description={category.description}
                 color={category.color}
-                icon={<AppIcon name={category.iconName} size={38} color="#FFFFFF" />}
+                icon={<AppIcon name={category.iconName} size={22} color={category.color} />}
                 features={category.features.map((feature) => ({
                   label: feature.label,
-                  icon: <AppIcon name={feature.iconName} size={30} color={category.color} />,
+                  icon: <AppIcon name={feature.iconName} size={20} color={category.color} />,
                 }))}
                 onPress={() => openCategory(category)}
               />
@@ -220,11 +203,9 @@ export default function CategorySelectionScreen() {
             onPress={() => {
               if (item.label === 'Home') {
                 router.push('/');
-              } else if (item.label === 'Profile') {
-                router.push('/profile');
               }
             }}>
-            <AppIcon name={item.icon} size={22} color={item.active ? '#FFFFFF' : '#7A7F78'} />
+            <AppIcon name={item.icon} size={22} color={item.active ? '#FFFFFF' : colors.inactive} />
             <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
           </Pressable>
         ))}
@@ -244,119 +225,86 @@ const shadow = {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#F7FAF7',
   },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 12,
     paddingBottom: 126,
   },
   heroCard: {
-    borderRadius: 28,
-    minHeight: 274,
+    borderRadius: 24,
+    minHeight: 152,
     overflow: 'hidden',
-    padding: 26,
+    paddingHorizontal: 18,
+    paddingVertical: 18,
     ...shadow,
   },
-  decorCircle: {
-    backgroundColor: 'rgba(255,255,255,0.11)',
-    position: 'absolute',
+  heroCopy: {
+    gap: 4,
   },
-  decorCircleLarge: {
-    borderRadius: 118,
-    height: 236,
-    right: -28,
-    top: -44,
-    width: 236,
-  },
-  decorCircleMedium: {
-    borderRadius: 72,
-    bottom: -46,
-    height: 144,
-    left: -42,
-    width: 144,
-  },
-  decorCircleSmall: {
-    borderRadius: 54,
-    height: 108,
-    right: 156,
-    top: 168,
-    width: 108,
-  },
-  heroTopRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  badge: {
-    backgroundColor: 'rgba(67, 160, 71, 0.78)',
-    borderRadius: 999,
-    paddingHorizontal: 22,
-    paddingVertical: 12,
-  },
-  badgeText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0,
-  },
-  settingsButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 28,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
+  heroEyebrow: {
+    color: '#DCEFD9',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   heroTitle: {
     color: '#FFFFFF',
-    fontSize: 38,
-    fontWeight: '900',
-    letterSpacing: 0,
-    lineHeight: 46,
-    marginTop: 24,
-  },
-  heroSubtitle: {
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
     letterSpacing: 0,
     lineHeight: 28,
-    marginTop: 12,
+    marginTop: 2,
+  },
+  heroSubtitle: {
+    color: '#EFF8EE',
+    fontSize: 13,
+    fontWeight: '500',
+    letterSpacing: 0,
+    lineHeight: 18,
   },
   heroChipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
-    marginTop: 30,
+    gap: 10,
+    marginTop: 16,
   },
   heroChip: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.13)',
-    borderColor: 'rgba(255,255,255,0.23)',
-    borderRadius: 20,
-    borderWidth: 1,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 999,
     flexDirection: 'row',
-    gap: 12,
-    minHeight: 54,
-    paddingHorizontal: 18,
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
   },
   heroChipText: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 11,
+    fontWeight: '500',
     letterSpacing: 0,
+  },
+  sectionHeader: {
+    marginTop: 18,
+    marginBottom: 10,
   },
   sectionTitle: {
     color: colors.text,
-    fontSize: 25,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '600',
     letterSpacing: 0,
-    lineHeight: 32,
-    marginTop: 24,
+  },
+  sectionSubtitle: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: '500',
+    letterSpacing: 0,
+    marginTop: 4,
   },
   cards: {
-    marginTop: 18,
+    gap: 14,
   },
   bottomNav: {
     alignItems: 'center',
@@ -383,7 +331,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   navItemActive: {
-    backgroundColor: colors.darkGreen,
+    backgroundColor: colors.primary,
   },
   navLabel: {
     color: '#6D716B',

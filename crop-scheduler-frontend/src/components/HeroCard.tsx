@@ -29,10 +29,10 @@ type HeroCardProps = {
 
 const shadow = {
   shadowColor: colors.shadow,
-  shadowOffset: { width: 0, height: 14 },
-  shadowOpacity: 0.18,
-  shadowRadius: 22,
-  elevation: 8,
+  shadowOffset: { width: 0, height: 16 },
+  shadowOpacity: 0.14,
+  shadowRadius: 24,
+  elevation: 7,
 };
 
 export function HeroCard({
@@ -49,7 +49,7 @@ export function HeroCard({
   return (
     <View style={[styles.wrapper, style]}>
       <LinearGradient
-        colors={['#1B4332', '#2D6A4F']}
+        colors={['#2E7D32', '#43A047']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.card, centered && styles.cardCentered]}>
@@ -121,9 +121,11 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: 24,
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderWidth: 1,
     minHeight: 0,
     overflow: 'hidden',
-    padding: 20,
+    padding: 22,
   },
   cardCentered: {
     alignItems: 'center',
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
   },
   blobOne: {
-    backgroundColor: 'rgba(124,179,66,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     borderRadius: 80,
     height: 160,
     position: 'absolute',
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     width: 160,
   },
   blobTwo: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 60,
     bottom: -30,
     height: 120,
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
     width: 120,
   },
   blobThree: {
-    backgroundColor: 'rgba(124,179,66,0.1)',
+    backgroundColor: 'rgba(200,230,201,0.16)',
     borderRadius: 40,
     bottom: 20,
     height: 80,
@@ -168,8 +170,8 @@ const styles = StyleSheet.create({
   },
   eyebrowBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(124,179,66,0.22)',
-    borderColor: 'rgba(124,179,66,0.35)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderColor: 'rgba(255,255,255,0.22)',
     borderRadius: 20,
     borderWidth: 1,
     marginBottom: 10,
@@ -180,7 +182,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   eyebrowText: {
-    color: '#C8E6C9',
+    color: '#E8F5E9',
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.4,
@@ -188,10 +190,10 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '900',
     letterSpacing: -0.3,
-    lineHeight: 28,
+    lineHeight: 30,
   },
   titleCentered: {
     color: '#FFFFFF',
@@ -203,7 +205,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: 'rgba(255,255,255,0.78)',
+    color: 'rgba(255,255,255,0.86)',
     fontSize: 14,
     fontWeight: '600',
     letterSpacing: 0,
@@ -230,8 +232,8 @@ const styles = StyleSheet.create({
   },
   pill: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderColor: 'rgba(255,255,255,0.24)',
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
@@ -249,11 +251,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     flexDirection: 'row',
     gap: 8,
     marginTop: 16,
-    minHeight: 46,
+    minHeight: 48,
     paddingHorizontal: 18,
   },
   actionPressed: {

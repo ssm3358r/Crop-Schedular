@@ -1,29 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { PropsWithChildren, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdvisoryItem, getStageLabel } from '@/utils/advisory';
 import { getImageSource } from '@/constants/getImageSource';
+import { colors } from '@/constants/colors';
+import type { HomeIconName } from '@/components/home/types';
 
-const colors = {
-  primary: '#0F4D2E',
-  primaryLight: '#DDEFE5',
-  background: '#F7F6F2',
-  card: '#FFFFFF',
-  text: '#1F2F27',
-  muted: '#6E766F',
-  line: '#E5E2DA',
-  warning: '#B88316',
-};
+const primaryLight = '#E8F5E9';
 
 const icons = {
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  chevron: { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
-  leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  back: 'chevron-left',
+  chevron: 'chevron-down',
+  leaf: 'leaf',
+} satisfies Record<string, HomeIconName>;
 
 const sectionTitles: Record<string, string> = {
   biological: 'Biological Control',
@@ -45,8 +37,8 @@ const shadow = {
   elevation: 5,
 };
 
-function AppIcon({ name, size = 22, color = colors.primary }: { name: SymbolViewProps['name']; size?: number; color?: string }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+function AppIcon({ name, size = 22, color = colors.primary }: { name: HomeIconName; size?: number; color?: string }) {
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 function readItemParam(value: string | string[] | undefined): AdvisoryItem | null {
@@ -224,7 +216,7 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   hero: {
-    backgroundColor: colors.primaryLight,
+    backgroundColor: primaryLight,
     height: 250,
     position: 'relative',
   },
@@ -288,8 +280,8 @@ const styles = StyleSheet.create({
   },
   stageChip: {
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderColor: '#D8D5CC',
+    backgroundColor: primaryLight,
+    borderColor: colors.line,
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
@@ -329,7 +321,7 @@ const styles = StyleSheet.create({
   },
   chevronWrap: {
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
+    backgroundColor: primaryLight,
     borderRadius: 16,
     height: 32,
     justifyContent: 'center',

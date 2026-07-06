@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -10,22 +9,16 @@ import { NutritionCard } from '@/components/NutritionCard';
 import { parseCrop } from '@/utils/advisory';
 import { getNutritionStages, NutritionStage } from '@/utils/nutrition';
 import { getNutritionImageSource } from '@/utils/nutritionImages';
+import { colors } from '@/constants/colors';
+import type { HomeIconName } from '@/components/home/types';
 
-const colors = {
-  primary: '#2E7D32',
-  lightGreen: '#EAF5E8',
-  background: '#F6F8F2',
-  card: '#FFFFFF',
-  text: '#1B1B1B',
-  muted: '#66756A',
-  line: '#E1E9DD',
-};
+const lightGreen = '#EAF5E8';
 
 const icons = {
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  nutrition: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' },
-  search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  back: 'chevron-left',
+  nutrition: 'water-outline',
+  search: 'magnify',
+} satisfies Record<string, HomeIconName>;
 
 const shadow = {
   shadowColor: '#1B5E20',
@@ -35,8 +28,8 @@ const shadow = {
   elevation: 5,
 };
 
-function AppIcon({ name, size = 22, color = colors.primary }: { name: SymbolViewProps['name']; size?: number; color?: string }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+function AppIcon({ name, size = 22, color = colors.primary }: { name: HomeIconName; size?: number; color?: string }) {
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 function EmptyState() {
@@ -216,7 +209,7 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     alignItems: 'center',
-    backgroundColor: colors.lightGreen,
+    backgroundColor: lightGreen,
     borderRadius: 34,
     height: 68,
     justifyContent: 'center',

@@ -1,7 +1,5 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
 import {
   Animated,
@@ -13,37 +11,26 @@ import {
 } from 'react-native';
 
 const colors = {
-  primary: '#0B5D31',
+  primary: '#2E7D32',
+  secondary: '#4CAF50',
   lightGreen: '#E8F5E9',
+  border: '#E8ECEF',
   text: '#1F2F27',
   muted: '#657167',
   card: '#FFFFFF',
 };
 
-const chips = ['Pest Management', 'Disease Management', 'Nutrition Guide'];
-
-const icons = {
-  arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
-  check: { ios: 'checkmark', android: 'check', web: 'check' },
-} satisfies Record<string, SymbolViewProps['name']>;
+const chips = [
+  { label: 'Pest', icon: 'bug-outline' },
+  { label: 'Disease', icon: 'shield-check-outline' },
+  { label: 'Nutrition', icon: 'leaf' },
+] as const;
 
 type CropCardProps = {
   title: string;
   image: ImageSourcePropType;
   onPress: () => void;
 };
-
-function AppIcon({
-  name,
-  size,
-  color,
-}: {
-  name: SymbolViewProps['name'];
-  size: number;
-  color: string;
-}) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
-}
 
 export function CropCard({ title, image, onPress }: CropCardProps) {
   const [pressScale] = useState(() => new Animated.Value(1));
@@ -89,32 +76,45 @@ export function CropCard({ title, image, onPress }: CropCardProps) {
         onPressIn={() => animatePress(0.97)}
         onPressOut={() => animatePress(1)}
         style={styles.card}>
-        <LinearGradient
-          colors={['#E8F5E9', '#D9F0DE', '#F7FFF8']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.imagePanel}>
-          <View style={styles.imageBand} pointerEvents="none" />
-          <View style={styles.imageCircleOne} pointerEvents="none" />
-          <Image source={image} style={styles.cropImage} contentFit="contain" transition={180} />
-        </LinearGradient>
+        <View style={styles.imagePanel}>
+          <Image source={image} style={styles.cropImage} contentFit="cover" transition={180} />
+          <View style={styles.floatingIcon}>
+            <MaterialCommunityIcons name="sprout" size={16} color={colors.primary} />
+          </View>
+        </View>
 
         <View style={styles.copy}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>Complete advisory for every growth stage</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{title}</Text>
+            <View style={styles.healthPill}>
+              <Text style={styles.healthText}>Ready</Text>
+            </View>
+          </View>
+          <Text style={styles.subtitle}>Stage-wise crop recommendations for pests, diseases and nutrition.</Text>
 
           <View style={styles.chipWrap}>
             {chips.map((chip) => (
-              <View key={chip} style={styles.chip}>
-                <AppIcon name={icons.check} size={12} color={colors.primary} />
-                <Text style={styles.chipText}>{chip}</Text>
+              <View key={chip.label} style={styles.chip}>
+                <MaterialCommunityIcons name={chip.icon} size={13} color={colors.primary} />
+                <Text style={styles.chipText}>{chip.label}</Text>
               </View>
             ))}
+          </View>
+
+          <View style={styles.metaRow}>
+            <View style={styles.metaItem}>
+              <MaterialCommunityIcons name="calendar-month-outline" size={14} color={colors.muted} />
+              <Text style={styles.metaText}>Stage-wise Advice</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <MaterialCommunityIcons name="shopping-outline" size={14} color={colors.muted} />
+              <Text style={styles.metaText}>FPS Products</Text>
+            </View>
           </View>
         </View>
 
         <View style={styles.arrowCircle}>
-          <AppIcon name={icons.arrow} size={19} color={colors.primary} />
+          <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
         </View>
       </Pressable>
     </Animated.View>
@@ -122,75 +122,75 @@ export function CropCard({ title, image, onPress }: CropCardProps) {
 }
 
 const shadow = {
-  shadowColor: '#0B3D24',
-  shadowOffset: { width: 0, height: 8 },
+  shadowColor: '#1B4332',
+  shadowOffset: { width: 0, height: 14 },
   shadowOpacity: 0.1,
-  shadowRadius: 14,
-  elevation: 4,
+  shadowRadius: 24,
+  elevation: 6,
 };
 
 const imageShadow = {
-  shadowColor: '#0B5D31',
-  shadowOffset: { width: 0, height: 7 },
+  shadowColor: '#1B4332',
+  shadowOffset: { width: 0, height: 10 },
   shadowOpacity: 0.12,
-  shadowRadius: 11,
+  shadowRadius: 16,
   elevation: 4,
 };
 
 const styles = StyleSheet.create({
   entrance: {
-    marginBottom: 16,
+    marginBottom: 18,
   },
   card: {
-    alignItems: 'center',
+    alignItems: 'stretch',
     backgroundColor: colors.card,
-    borderColor: 'rgba(11,93,49,0.08)',
-    borderRadius: 20,
+    borderColor: colors.border,
+    borderRadius: 24,
     borderWidth: 1,
     flexDirection: 'row',
-    minHeight: 138,
+    minHeight: 176,
     overflow: 'hidden',
-    padding: 16,
-    paddingRight: 56,
+    padding: 20,
+    paddingRight: 76,
     ...shadow,
   },
   imagePanel: {
     alignItems: 'center',
-    backgroundColor: colors.lightGreen,
-    borderRadius: 20,
-    height: 124,
+    borderRadius: 18,
+    height: 88,
     justifyContent: 'center',
     marginRight: 16,
+    marginTop: 2,
     overflow: 'hidden',
-    width: 124,
+    width: 88,
     ...imageShadow,
   },
-  imageBand: {
-    backgroundColor: 'rgba(11,93,49,0.12)',
-    borderRadius: 40,
-    height: 80,
-    left: -24,
+  floatingIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.lightGreen,
+    borderRadius: 15,
+    height: 30,
+    justifyContent: 'center',
+    left: 6,
     position: 'absolute',
-    top: 15,
-    width: 122,
-  },
-  imageCircleOne: {
-    backgroundColor: 'rgba(255,255,255,0.55)',
-    borderRadius: 30,
-    height: 60,
-    position: 'absolute',
-    right: -16,
-    top: -14,
-    width: 60,
+    top: 6,
+    width: 30,
   },
   cropImage: {
-    height: 108,
-    width: 108,
+    borderRadius: 18,
+    height: 88,
+    width: 88,
   },
   copy: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     minWidth: 0,
+  },
+  titleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   title: {
     color: colors.text,
@@ -199,30 +199,42 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 29,
   },
+  healthPill: {
+    backgroundColor: colors.lightGreen,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  healthText: {
+    color: colors.primary,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0,
+    textTransform: 'uppercase',
+  },
   subtitle: {
     color: colors.muted,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
     letterSpacing: 0,
-    lineHeight: 18,
-    marginTop: 4,
+    lineHeight: 20,
+    marginTop: 8,
   },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 7,
-    marginTop: 10,
+    gap: 6,
+    marginTop: 12,
   },
   chip: {
     alignItems: 'center',
     backgroundColor: colors.lightGreen,
-    borderColor: 'rgba(11,93,49,0.07)',
     borderRadius: 14,
-    borderWidth: 1,
     flexDirection: 'row',
     gap: 5,
-    minHeight: 28,
-    paddingHorizontal: 9,
+    minHeight: 30,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
   chipText: {
     color: colors.primary,
@@ -230,16 +242,36 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 0,
   },
+  metaRow: {
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 12,
+  },
+  metaItem: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
+  metaText: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0,
+  },
   arrowCircle: {
     alignItems: 'center',
-    backgroundColor: colors.lightGreen,
-    borderColor: 'rgba(11,93,49,0.08)',
-    borderRadius: 21,
-    borderWidth: 1,
-    height: 42,
+    backgroundColor: colors.primary,
+    borderRadius: 22,
+    bottom: 20,
+    height: 52,
     justifyContent: 'center',
     position: 'absolute',
-    right: 16,
-    width: 42,
+    right: 20,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    width: 52,
+    elevation: 4,
   },
 });

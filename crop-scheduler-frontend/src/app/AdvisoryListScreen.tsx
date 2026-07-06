@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
@@ -23,23 +22,16 @@ import {
   parseCrop,
 } from '@/utils/advisory';
 import { getImageSource } from '@/constants/getImageSource';
+import { colors } from '@/constants/colors';
+import type { HomeIconName } from '@/components/home/types';
 
-const colors = {
-  primary: '#0F4D2E',
-  primaryLight: '#DDEFE5',
-  background: '#F7F6F2',
-  card: '#FFFFFF',
-  text: '#1F2F27',
-  muted: '#6E766F',
-  line: '#E5E2DA',
-  surface: '#F7F6F2',
-};
+const primaryLight = '#E8F5E9';
 
 const icons = {
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
-  empty: { ios: 'tray', android: 'inventory_2', web: 'inventory_2' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  back: 'chevron-left',
+  leaf: 'leaf',
+  empty: 'tray-alert',
+} satisfies Record<string, HomeIconName>;
 
 const shadow = {
   shadowColor: '#0F2E1C',
@@ -49,8 +41,8 @@ const shadow = {
   elevation: 5,
 };
 
-function AppIcon({ name, size = 22, color = colors.primary }: { name: SymbolViewProps['name']; size?: number; color?: string }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+function AppIcon({ name, size = 22, color = colors.primary }: { name: HomeIconName; size?: number; color?: string }) {
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 function StageChip({ stage }: { stage: string }) {
@@ -74,6 +66,10 @@ function AdvisoryCard({ item, cardWidth }: { item: AdvisoryItem; cardWidth: numb
     <Pressable style={({ pressed }) => [styles.card, { width: cardWidth }, pressed && styles.pressed]} onPress={openDetails}>
       <Image source={getImageSource(item.imageKey)} resizeMode="cover" style={styles.cardImage} />
       <View style={styles.cardBody}>
+        <View style={styles.severityBadge}>
+          <MaterialCommunityIcons name={item.category === 'disease' ? 'virus-outline' : 'bug-outline'} size={14} color={colors.danger} />
+          <Text style={styles.severityText}>{item.category === 'disease' ? 'Disease' : 'Pest'} Advisory</Text>
+        </View>
         <Text numberOfLines={2} style={styles.cardTitle}>
           {item.name}
         </Text>
@@ -249,7 +245,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.99 }],
   },
   cardImage: {
-    backgroundColor: colors.primaryLight,
+    backgroundColor: primaryLight,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     height: 180,
@@ -258,9 +254,26 @@ const styles = StyleSheet.create({
   cardBody: {
     padding: 16,
   },
+  severityBadge: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#FFEBEE',
+    borderRadius: 14,
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 10,
+    minHeight: 30,
+    paddingHorizontal: 10,
+  },
+  severityText: {
+    color: colors.danger,
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 0,
+  },
   cardTitle: {
     color: colors.text,
-    fontSize: 21,
+    fontSize: 17,
     fontWeight: '900',
     letterSpacing: 0,
     lineHeight: 27,
@@ -281,8 +294,8 @@ const styles = StyleSheet.create({
   },
   stageChip: {
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderColor: '#D8D5CC',
+    backgroundColor: primaryLight,
+    borderColor: colors.line,
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
@@ -376,7 +389,7 @@ const styles = StyleSheet.create({
     width: 36,
   },
   emptyField: {
-    backgroundColor: '#DDEFD8',
+    backgroundColor: primaryLight,
     borderTopLeftRadius: 80,
     borderTopRightRadius: 80,
     bottom: 18,

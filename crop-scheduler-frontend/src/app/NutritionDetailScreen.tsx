@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -13,24 +12,18 @@ import { RecommendationCard } from '@/components/RecommendationCard';
 import { parseCrop } from '@/utils/advisory';
 import { getNutritionStage } from '@/utils/nutrition';
 import { getNutritionImageSource } from '@/utils/nutritionImages';
+import { colors } from '@/constants/colors';
+import type { HomeIconName } from '@/components/home/types';
 
-const colors = {
-  primary: '#2E7D32',
-  lightGreen: '#EAF5E8',
-  background: '#F6F8F2',
-  card: '#FFFFFF',
-  text: '#1B1B1B',
-  muted: '#66756A',
-  line: '#E1E9DD',
-};
+const lightGreen = '#EAF5E8';
 
 const icons = {
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  bookmark: { ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' },
-  bookmarkFill: { ios: 'bookmark.fill', android: 'bookmark', web: 'bookmark' },
-  close: { ios: 'xmark', android: 'close', web: 'close' },
-  share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
-} satisfies Record<string, SymbolViewProps['name']>;
+  back: 'chevron-left',
+  bookmark: 'bookmark-outline',
+  bookmarkFill: 'bookmark',
+  close: 'close',
+  share: 'share-variant-outline',
+} satisfies Record<string, HomeIconName>;
 
 const shadow = {
   shadowColor: '#1B5E20',
@@ -40,8 +33,8 @@ const shadow = {
   elevation: 5,
 };
 
-function AppIcon({ name, size = 22, color = colors.primary }: { name: SymbolViewProps['name']; size?: number; color?: string }) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+function AppIcon({ name, size = 22, color = colors.primary }: { name: HomeIconName; size?: number; color?: string }) {
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
 }
 
 export default function NutritionDetailScreen() {
@@ -199,7 +192,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   imageWrap: {
-    backgroundColor: colors.lightGreen,
+    backgroundColor: lightGreen,
     borderRadius: 20,
     height: 250,
     marginTop: 16,

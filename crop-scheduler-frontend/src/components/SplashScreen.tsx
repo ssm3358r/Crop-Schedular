@@ -40,12 +40,15 @@ export default function SplashScreen() {
   }));
 
   return (
-    <LinearGradient colors={['#1B3D2F', '#1B4332']} style={styles.gradient}>
+    <LinearGradient colors={['#0F2F23', '#1B4332', '#31572C']} style={styles.gradient}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.backgroundArt} pointerEvents="none">
+          <View style={styles.lightBloomTop} />
+          <View style={styles.lightBloomBottom} />
           <LeafOutline style={styles.leafOne} />
           <LeafOutline style={styles.leafTwo} />
           <LeafOutline style={styles.leafThree} />
+          <View style={styles.fieldArc} />
           <View style={styles.cropSilhouetteLeft}>
             {Array.from({ length: 7 }).map((_, index) => (
               <CropStem key={`left-${index}`} delay={index} />
@@ -59,16 +62,24 @@ export default function SplashScreen() {
         </View>
 
         <Animated.View style={[styles.centerContent, contentAnimatedStyle]}>
-          <View style={styles.logoGlow} />
-          <AnimatedImage source={logo} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.title}>FPS Crop Scheduler</Text>
-          <Text style={styles.subtitle}>Smart Farming Solutions</Text>
+          <View style={styles.logoHalo} />
+          <View style={styles.logoRing}>
+            <View style={styles.logoShell}>
+              <AnimatedImage source={logo} style={styles.logo} resizeMode="cover" />
+            </View>
+          </View>
+          <Text style={styles.eyebrow}>FPS Farmer Advisory</Text>
+          <Text style={styles.title}>Crop Scheduler</Text>
+          <Text style={styles.subtitle}>Smart farming solutions for healthier crops</Text>
         </Animated.View>
 
         <View style={styles.bottomSection}>
-          <Animated.View style={[styles.loader, spinnerAnimatedStyle]}>
-            <View style={styles.loaderDot} />
-          </Animated.View>
+          <View style={styles.loadingRow}>
+            <Animated.View style={[styles.loader, spinnerAnimatedStyle]}>
+              <View style={styles.loaderDot} />
+            </Animated.View>
+            <Text style={styles.loadingText}>Loading</Text>
+          </View>
           <Text style={styles.bottomText}>Bringing the World to the Farmer</Text>
         </View>
       </SafeAreaView>
@@ -109,71 +120,143 @@ const styles = StyleSheet.create({
   centerContent: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 28,
   },
-  logoGlow: {
-    backgroundColor: 'rgba(255,255,255,0.24)',
-    borderRadius: 118,
-    height: 236,
+  lightBloomTop: {
+    backgroundColor: 'rgba(124,179,66,0.24)',
+    borderRadius: 140,
+    height: 280,
     position: 'absolute',
-    top: -28,
-    width: 236,
-    shadowColor: '#FFFFFF',
+    right: -108,
+    top: -72,
+    width: 280,
+  },
+  lightBloomBottom: {
+    backgroundColor: 'rgba(255,193,7,0.11)',
+    borderRadius: 155,
+    bottom: 34,
+    height: 310,
+    left: -150,
+    position: 'absolute',
+    width: 310,
+  },
+  logoHalo: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 112,
+    height: 224,
+    position: 'absolute',
+    top: -22,
+    width: 224,
+    shadowColor: '#DDF4B7',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.65,
-    shadowRadius: 32,
-    elevation: 18,
+    shadowOpacity: 0.45,
+    shadowRadius: 34,
+    elevation: 12,
+  },
+  logoRing: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderColor: 'rgba(255,255,255,0.44)',
+    borderRadius: 96,
+    borderWidth: 1,
+    height: 192,
+    justifyContent: 'center',
+    width: 192,
+  },
+  logoShell: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(27,67,50,0.12)',
+    borderRadius: 78,
+    borderWidth: 1,
+    height: 156,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    width: 156,
+    shadowColor: '#071E15',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    elevation: 14,
   },
   logo: {
-    height: 180,
-    width: 180,
+    height: 148,
+    width: 148,
+  },
+  eyebrow: {
+    color: '#F8D56A',
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0,
+    lineHeight: 18,
+    marginTop: 26,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 32,
-    fontWeight: '800',
+    fontSize: 36,
+    fontWeight: '900',
     letterSpacing: 0,
-    lineHeight: 39,
-    marginTop: 28,
+    lineHeight: 43,
+    marginTop: 6,
     textAlign: 'center',
   },
   subtitle: {
-    color: 'rgba(255,255,255,0.8)',
+    color: 'rgba(255,255,255,0.82)',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     letterSpacing: 0,
-    lineHeight: 22,
-    marginTop: 8,
+    lineHeight: 23,
+    marginTop: 10,
+    maxWidth: 290,
     textAlign: 'center',
   },
   bottomSection: {
     alignItems: 'center',
-    bottom: 36,
+    bottom: 34,
     gap: 14,
     left: 24,
     position: 'absolute',
     right: 24,
   },
+  loadingRow: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderColor: 'rgba(255,255,255,0.18)',
+    borderRadius: 24,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+    minHeight: 44,
+    paddingHorizontal: 16,
+  },
   loader: {
     borderColor: 'rgba(255,255,255,0.32)',
-    borderRadius: 13,
+    borderRadius: 10,
     borderTopColor: '#FFFFFF',
-    borderWidth: 3,
-    height: 26,
-    width: 26,
+    borderWidth: 2,
+    height: 20,
+    width: 20,
   },
   loaderDot: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 3,
-    height: 6,
+    backgroundColor: '#F8D56A',
+    borderRadius: 2,
+    height: 4,
     position: 'absolute',
     right: 0,
     top: 1,
-    width: 6,
+    width: 4,
   },
-  bottomText: {
+  loadingText: {
     color: '#FFFFFF',
     fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0,
+  },
+  bottomText: {
+    color: 'rgba(255,255,255,0.84)',
+    fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0,
     textAlign: 'center',
@@ -213,6 +296,16 @@ const styles = StyleSheet.create({
     bottom: 138,
     left: 34,
     transform: [{ rotate: '18deg' }, { scale: 0.62 }],
+  },
+  fieldArc: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderTopLeftRadius: 240,
+    borderTopRightRadius: 240,
+    bottom: -94,
+    height: 180,
+    left: -40,
+    position: 'absolute',
+    right: -40,
   },
   cropSilhouetteLeft: {
     alignItems: 'flex-end',
