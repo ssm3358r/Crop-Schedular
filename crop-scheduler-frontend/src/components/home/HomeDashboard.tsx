@@ -18,12 +18,13 @@ import { FeatureCard } from './FeatureCard';
 import { HomeHeader } from './HomeHeader';
 import { ProductCard } from './ProductCard';
 import { SectionTitle } from './SectionTitle';
-import type { FeatureItem, HomeIconName, NavItem, ProductItem } from './types';
+import { VideoCard } from './VideoCard';
+import type { FeatureItem, HomeIconName, NavItem, ProductItem, VideoItem } from './types';
 
 type HomeDashboardProps = {
   features: FeatureItem[];
   advisories: unknown[];
-  videos: unknown[];
+  videos: VideoItem[];
   products: ProductItem[];
   navItems: NavItem[];
 };
@@ -46,6 +47,7 @@ const recentActivity = [
 
 export const HomeDashboard = memo(function HomeDashboard({
   features,
+  videos,
   products,
   navItems,
 }: HomeDashboardProps) {
@@ -73,17 +75,27 @@ export const HomeDashboard = memo(function HomeDashboard({
     router.push('/select-crop');
   }, []);
 
+  const goToLearningCenter = useCallback(() => {
+    router.push('/learning-center');
+  }, []);
+
   const renderProduct = useCallback(({ item }: { item: ProductItem }) => <ProductCard item={item} />, []);
   const renderFeature = useCallback(
     ({ item }: { item: FeatureItem }) => (
       <View style={[styles.featureCardWrap, { width: featureCardWidth }]}>
         <FeatureCard
           item={item}
-          onPress={item.title === 'Crop Advisory' ? goToSelectCrop : undefined}
+          onPress={
+            item.title === 'Crop Advisory'
+              ? goToSelectCrop
+              : item.title === 'Learning Center'
+                ? goToLearningCenter
+                : undefined
+          }
         />
       </View>
     ),
-    [featureCardWidth, goToSelectCrop]
+    [featureCardWidth, goToLearningCenter, goToSelectCrop]
   );
 
   return (
@@ -115,6 +127,13 @@ export const HomeDashboard = memo(function HomeDashboard({
             snapToInterval={featureCardWidth + 16}
             decelerationRate="fast"
           />
+
+          <SectionTitle title="Learning Center" action="View all" onActionPress={goToLearningCenter} />
+          <View style={styles.videoList}>
+            {videos.slice(0, 3).map((video) => (
+              <VideoCard key={video.id} item={video} onPress={() => router.push(`/video-player?id=${video.id}`)} />
+            ))}
+          </View>
 
           <SectionTitle title="Product Catalog" action="View all" />
           <FlatList
@@ -157,7 +176,7 @@ function WeatherCard() {
           <MaterialCommunityIcons name="weather-partly-cloudy" size={34} color={colors.primary} />
         </View>
         <View>
-          <Text style={styles.weatherTemp}>28Â°C</Text>
+          <Text style={styles.weatherTemp}>28°C</Text>
           <Text style={styles.weatherPlace}>Nagpur, Maharashtra</Text>
         </View>
       </View>
@@ -328,6 +347,9 @@ const styles = StyleSheet.create({
   },
   featureCardWrap: {
     flexShrink: 0,
+  },
+  videoList: {
+    gap: 14,
   },
   horizontalList: {
     gap: 14,

@@ -7,6 +7,7 @@ from crops.models import Crop, CropStage, Problem
 from farmers.models import Farmer
 from products.models import Product
 from recommendations.models import Solution
+from videos.models import Video
 
 User = get_user_model()
 
@@ -151,6 +152,7 @@ def build_health_payload():
             "solutions": Solution.objects.count(),
             "products": Product.objects.count(),
             "farmers": Farmer.objects.count(),
+            "videos": Video.objects.count(),
         }
         status_value = "ok"
     except Exception as exc:
@@ -162,6 +164,7 @@ def build_health_payload():
             "solutions": None,
             "products": None,
             "farmers": None,
+            "videos": None,
         }
         status_value = "error"
 

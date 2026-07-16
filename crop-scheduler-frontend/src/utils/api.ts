@@ -4,7 +4,7 @@ import axios from 'axios';
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 
-function getExpoHostApiUrl() {
+function getExpoHostAddress() {
   const hostUri =
     ((Constants.expoConfig as { hostUri?: string } | null)?.hostUri ??
       (Constants as unknown as { manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } } }).manifest2?.extra
@@ -13,14 +13,58 @@ function getExpoHostApiUrl() {
       .split(':')[0]
       .trim();
 
-  if (!hostUri) {
+  return hostUri || null;
+}
+
+function getExpoHostApiUrl() {
+  const hostAddress = getExpoHostAddress();
+
+  if (!hostAddress) {
     return null;
   }
 
-  return `http://${hostUri}:8000/api`;
+  return `http://${hostAddress}:8000/api`;
+}
+
+function getWebLocalApiUrl() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null;
+  }
+
+  const host = window.location.hostname;
+
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return 'http://127.0.0.1:8000/api';
+  }
+
+  return `http://${host}:8000/api`;
+}
+
+function normalizeConfiguredApiUrl() {
+  if (!configuredApiUrl) {
+    return null;
+  }
+
+  const isLoopbackUrl = /127\.0\.0\.1|localhost/.test(configuredApiUrl);
+
+  if (Platform.OS === 'web') {
+    return getWebLocalApiUrl() || configuredApiUrl;
+  }
+
+  // In Expo Go on Android or a physical device, localhost points to the device,
+  // so prefer the current LAN host discovered from Expo when possible.
+  if (Platform.OS === 'android' && isLoopbackUrl) {
+    return getExpoHostApiUrl() || configuredApiUrl;
+  }
+
+  return configuredApiUrl;
 }
 
 function getDefaultApiUrl() {
+  if (Platform.OS === 'web') {
+    return getWebLocalApiUrl() || 'http://127.0.0.1:8000/api';
+  }
+
   if (Platform.OS === 'android') {
     return getExpoHostApiUrl() || 'http://10.0.2.2:8000/api';
   }
@@ -29,7 +73,7 @@ function getDefaultApiUrl() {
 }
 
 export const apiBaseUrl =
-  configuredApiUrl ||
+  normalizeConfiguredApiUrl() ||
   Constants.expoConfig?.extra?.apiUrl ||
   getDefaultApiUrl();
 

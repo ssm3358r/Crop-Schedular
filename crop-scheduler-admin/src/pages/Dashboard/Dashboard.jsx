@@ -7,8 +7,11 @@ import {
   VideoLibrary,
 } from '@mui/icons-material'
 import { Box, Button, Grid } from '@mui/material'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { fetchVideos } from '@/api/videos.js'
 import ActionButton from '@/components/ui/ActionButton.jsx'
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton.jsx'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import SectionCard from '@/components/ui/SectionCard.jsx'
 import StatCard from '@/components/ui/StatCard.jsx'
@@ -18,7 +21,6 @@ import {
   dashboardStats,
   quickActions,
   recentPosts,
-  recentVideos,
 } from '@/data/dashboardData.js'
 import ActivityTimeline from '@/pages/Dashboard/components/ActivityTimeline.jsx'
 import AnalyticsPlaceholder from '@/pages/Dashboard/components/AnalyticsPlaceholder.jsx'
@@ -41,6 +43,40 @@ const actionIcons = {
 
 function Dashboard() {
   const navigate = useNavigate()
+  const [videos, setVideos] = useState([])
+  const [videosLoading, setVideosLoading] = useState(true)
+
+  useEffect(() => {
+    const loadVideos = async () => {
+      try {
+        setVideosLoading(true)
+        const data = await fetchVideos()
+        setVideos(data)
+      } catch (error) {
+        setVideos([])
+      } finally {
+        setVideosLoading(false)
+      }
+    }
+
+    loadVideos()
+  }, [])
+
+  const dashboardStatsWithLiveVideos = useMemo(
+    () =>
+      dashboardStats.map((stat) =>
+        stat.id === 'videos'
+          ? {
+              ...stat,
+              value: String(videos.length),
+              percentage: videosLoading ? stat.percentage : 'Live',
+            }
+          : stat
+      ),
+    [videos, videosLoading]
+  )
+
+  const recentVideoItems = useMemo(() => videos.slice(0, 5), [videos])
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 3 } }}>
@@ -55,7 +91,7 @@ function Dashboard() {
       />
 
       <Grid container spacing={{ xs: 2, sm: 3 }}>
-        {dashboardStats.map((stat) => (
+        {dashboardStatsWithLiveVideos.map((stat) => (
           <Grid key={stat.id} size={{ xs: 12, sm: 6, md: 6, lg: 3 }}>
             <StatCard
               icon={statIcons[stat.id]}
@@ -95,7 +131,7 @@ function Dashboard() {
               </Button>
             }
           >
-            <RecentVideosTable videos={recentVideos} />
+            <RecentVideosTable videos={recentVideoItems} loading={videosLoading} />
           </SectionCard>
         </Grid>
 
@@ -124,7 +160,7 @@ function Dashboard() {
 
         <Grid size={{ xs: 12, lg: 7 }}>
           <SectionCard title="Analytics Overview" subtitle="Performance insights at a glance">
-            <AnalyticsPlaceholder items={analyticsPlaceholders} />
+            {videosLoading ? <LoadingSkeleton variant="card" height={220} /> : <AnalyticsPlaceholder items={analyticsPlaceholders} />}
           </SectionCard>
         </Grid>
       </Grid>

@@ -9,7 +9,7 @@ import StatusChip from '@/components/ui/StatusChip.jsx'
 import VideoThumbnail from '@/components/videos/VideoThumbnail.jsx'
 import { formatViews } from '@/data/videosData.js'
 
-function VideoTable({ videos, onView, onEdit, onDelete }) {
+function VideoTable({ videos, onView, onEdit, onDelete, loading = false }) {
   const columns = [
     {
       id: 'thumbnail',
@@ -115,6 +115,7 @@ function VideoTable({ videos, onView, onEdit, onDelete }) {
     <DataTable
       columns={columns}
       rows={videos}
+      loading={loading}
       minWidth={900}
       emptyTitle="No videos found"
       emptyDescription="Upload your first video to get started."

@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "recommendations",
     "farmers",
     "users",
+    "videos",
 ]
 
 MIDDLEWARE = [
@@ -191,4 +192,3 @@ if os.getenv("CLOUDINARY_CLOUD_NAME"):
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
-
