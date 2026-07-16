@@ -1,6 +1,8 @@
+import axios from 'axios';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,7 +15,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthLogo } from '@/components/AuthLogo';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
+import { apiBaseUrl } from '@/utils/api';
 
 const loginRoute = '/login' as never;
 const homeRoute = '/home' as never;
@@ -28,12 +32,16 @@ function Field({
   optional,
   keyboardType,
   autoCapitalize,
+  value,
+  onChangeText,
 }: {
   label: string;
   placeholder: string;
   optional?: boolean;
   keyboardType?: 'default' | 'email-address' | 'phone-pad';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  value: string;
+  onChangeText: (value: string) => void;
 }) {
   return (
     <View style={styles.field}>
@@ -44,15 +52,27 @@ function Field({
       <TextInput
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
+        onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor="#878B83"
         style={styles.input}
+        value={value}
       />
     </View>
   );
 }
 
-function PasswordField({ label, placeholder }: { label: string; placeholder: string }) {
+function PasswordField({
+  label,
+  placeholder,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -60,10 +80,13 @@ function PasswordField({ label, placeholder }: { label: string; placeholder: str
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputWithAction}>
         <TextInput
+          autoCapitalize="none"
+          onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#878B83"
           secureTextEntry={!visible}
           style={styles.flexInput}
+          value={value}
         />
         <Pressable onPress={() => setVisible((value) => !value)} hitSlop={10}>
           <Text style={styles.showText}>{visible ? 'Hide' : 'Show'}</Text>
@@ -74,6 +97,54 @@ function PasswordField({ label, placeholder }: { label: string; placeholder: str
 }
 
 export default function SignupScreen() {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [area, setArea] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { signup } = useAuth();
+
+  async function handleSignup() {
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+
+    if (!trimmedName || !trimmedPhone || !password) {
+      setErrorMessage('Enter your full name, phone number, and password.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setErrorMessage('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setErrorMessage('Passwords do not match.');
+      return;
+    }
+
+    setErrorMessage('');
+    setIsSubmitting(true);
+
+    try {
+      await signup({
+        name: trimmedName,
+        phone: trimmedPhone,
+        password,
+        area: area.trim(),
+      });
+      router.replace(homeRoute);
+    } catch (error) {
+      setErrorMessage(getAuthErrorMessage(error, 'Unable to create account. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
@@ -91,14 +162,28 @@ export default function SignupScreen() {
 
           <View style={styles.card}>
             <SectionTitle>Personal Info</SectionTitle>
-            <Field label="Full Name" placeholder="Ravi Kumar" autoCapitalize="words" />
-            <Field label="Phone Number" placeholder="+91 98765 43210" keyboardType="phone-pad" />
+            <Field
+              label="Full Name"
+              onChangeText={setName}
+              placeholder="Ravi Kumar"
+              autoCapitalize="words"
+              value={name}
+            />
+            <Field
+              label="Phone Number"
+              onChangeText={setPhone}
+              placeholder="+91 98765 43210"
+              keyboardType="phone-pad"
+              value={phone}
+            />
             <Field
               label="Email"
+              onChangeText={setEmail}
               placeholder="ravi@example.com"
               optional
               keyboardType="email-address"
               autoCapitalize="none"
+              value={email}
             />
 
             <View style={styles.divider} />
@@ -106,20 +191,47 @@ export default function SignupScreen() {
             <SectionTitle>Account</SectionTitle>
             <Field
               label="Username"
+              onChangeText={setUsername}
               placeholder="e.g. rajesh_nanded"
               autoCapitalize="none"
+              value={username}
             />
-            <PasswordField label="Password" placeholder="Min. 8 characters" />
-            <PasswordField label="Confirm Password" placeholder="Re-enter password" />
+            <PasswordField
+              label="Password"
+              onChangeText={setPassword}
+              placeholder="Min. 6 characters"
+              value={password}
+            />
+            <PasswordField
+              label="Confirm Password"
+              onChangeText={setConfirmPassword}
+              placeholder="Re-enter password"
+              value={confirmPassword}
+            />
 
             <View style={styles.divider} />
 
             <SectionTitle>Details</SectionTitle>
-            <Field label="Region" placeholder="e.g. Nanded, Guntur" autoCapitalize="words" />
+            <Field
+              label="Region"
+              onChangeText={setArea}
+              placeholder="e.g. Nanded, Guntur"
+              autoCapitalize="words"
+              value={area}
+            />
           </View>
 
-          <Pressable style={styles.primaryButton} onPress={() => router.replace(homeRoute)}>
-            <Text style={styles.primaryText}>Create Account</Text>
+          {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+
+          <Pressable
+            disabled={isSubmitting}
+            style={[styles.primaryButton, isSubmitting && styles.disabledButton]}
+            onPress={handleSignup}>
+            {isSubmitting ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.primaryText}>Create Account</Text>
+            )}
           </Pressable>
 
           <Pressable style={styles.altRow} onPress={() => router.push(loginRoute)}>
@@ -134,6 +246,40 @@ export default function SignupScreen() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+function getAuthErrorMessage(error: unknown, fallback: string) {
+  if (!axios.isAxiosError(error)) {
+    return fallback;
+  }
+
+  const data = error.response?.data;
+
+  if (typeof data === 'string') {
+    return data;
+  }
+
+  if (data && typeof data === 'object') {
+    for (const value of Object.values(data as Record<string, unknown>)) {
+      if (typeof value === 'string') {
+        return value;
+      }
+
+      if (Array.isArray(value) && typeof value[0] === 'string') {
+        return value[0];
+      }
+    }
+  }
+
+  if (error.code === 'ECONNABORTED') {
+    return `Backend is taking too long to respond at ${apiBaseUrl}.`;
+  }
+
+  if (error.request && !error.response) {
+    return `Cannot reach backend at ${apiBaseUrl}. Check backend server and network.`;
+  }
+
+  return fallback;
 }
 
 const shadow = {
@@ -271,6 +417,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 26,
     minHeight: 62,
+  },
+  disabledButton: {
+    opacity: 0.72,
+  },
+  errorText: {
+    color: '#B42318',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0,
+    lineHeight: 20,
+    marginTop: 16,
   },
   primaryText: {
     color: '#FFFFFF',

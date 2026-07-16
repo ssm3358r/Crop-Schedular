@@ -1,7 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { memo, useCallback, useEffect } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -12,6 +21,8 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/colors';
+import { useWeather } from '@/hooks/useWeather';
+import type { WeatherData } from '@/types/weather';
 import { BottomNavigation } from './BottomNavigation';
 import { FeatureCard } from './FeatureCard';
 import { HomeHeader } from './HomeHeader';
@@ -32,16 +43,13 @@ const AnimatedView = Animated.createAnimatedComponent(View);
 const quickActions = [
   { icon: 'bug-outline', label: 'Disease', color: '#FCE7F0', accent: '#D85B8F' },
   { icon: 'flask-outline', label: 'Nutrition', color: '#E8F5E9', accent: colors.primary },
-  { icon: 'calendar-month-outline', label: 'Calendar', color: '#FFF8E1', accent: '#D99900' },
-  { icon: 'shopping-outline', label: 'Products', color: '#E3F2FD', accent: '#2D76B9' },
-  { icon: 'weather-partly-cloudy', label: 'Weather', color: '#E0F2FE', accent: '#0284C7' },
-  { icon: 'clipboard-check-outline', label: 'Tasks', color: '#F3E5F5', accent: '#8E44AD' },
+  { icon: 'spray' as HomeIconName, label: 'Pesticides', color: '#E3F2FD', accent: '#2D76B9' },
 ] as const;
 
 const recentActivity = [
   { icon: 'leaf', title: 'Cotton stage updated', meta: 'Boll development active' },
   { icon: 'bell-alert-outline', title: 'Whitefly advisory viewed', meta: '2 hours ago' },
-] satisfies Array<{ icon: HomeIconName; title: string; meta: string }>;
+] satisfies { icon: HomeIconName; title: string; meta: string }[];
 
 export const HomeDashboard = memo(function HomeDashboard({
   features,
@@ -52,6 +60,7 @@ export const HomeDashboard = memo(function HomeDashboard({
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(18);
   const featureCardWidth = Math.min(Math.max(width * 0.84, 272), 520);
+  const { weather, loading, refreshing, error, refreshWeather } = useWeather();
 
   useEffect(() => {
     opacity.value = withDelay(80, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
@@ -85,11 +94,19 @@ export const HomeDashboard = memo(function HomeDashboard({
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refreshWeather}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
         style={styles.screen}>
         <AnimatedView style={animatedStyle}>
           <HomeHeader farmerName="Mohit" />
 
-          <WeatherCard />
+          <WeatherCard weather={weather} loading={loading} errorMessage={error?.message} />
 
           <SectionTitle title="Quick Actions" />
           <View style={styles.quickGrid}>
@@ -143,31 +160,69 @@ export const HomeDashboard = memo(function HomeDashboard({
   );
 });
 
-function WeatherCard() {
+function WeatherCard({
+  weather,
+  loading,
+  errorMessage,
+}: {
+  weather: WeatherData;
+  loading: boolean;
+  errorMessage?: string;
+}) {
+  const statusText = useMemo(() => {
+    if (weather.isOffline) {
+      return `Offline Mode - Last updated ${weather.lastUpdated}`;
+    }
+
+    if (errorMessage && weather.source !== 'live') {
+      return errorMessage;
+    }
+
+    return `Last updated ${weather.lastUpdated}`;
+  }, [errorMessage, weather.isOffline, weather.lastUpdated, weather.source]);
+
   return (
     <View style={styles.weatherCard}>
       <View style={styles.weatherMain}>
         <View style={styles.weatherIcon}>
-          <MaterialCommunityIcons name="weather-partly-cloudy" size={34} color={colors.primary} />
+          {loading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <MaterialCommunityIcons name={weather.icon} size={34} color={colors.primary} />
+          )}
         </View>
-        <View>
-          <Text style={styles.weatherTemp}>28°C</Text>
-          <Text style={styles.weatherPlace}>Nagpur, Maharashtra</Text>
+        <View style={styles.weatherCopy}>
+          <Text style={styles.weatherTemp}>{loading ? '--' : weather.temperature}</Text>
+          <Text style={styles.weatherPlace} numberOfLines={1}>
+            {weather.city}
+          </Text>
+          <Text style={styles.weatherStatus} numberOfLines={1}>
+            {statusText}
+          </Text>
         </View>
       </View>
       <View style={styles.weatherStats}>
-        <WeatherStat icon="water-percent" label="Humidity" value="64%" />
-        <WeatherStat icon="weather-pouring" label="Rain" value="18%" />
+        <WeatherStat icon="water-percent" label="Humidity" value={weather.humidity} loading={loading} />
       </View>
     </View>
   );
 }
 
-function WeatherStat({ icon, label, value }: { icon: HomeIconName; label: string; value: string }) {
+function WeatherStat({
+  icon,
+  label,
+  value,
+  loading,
+}: {
+  icon: HomeIconName;
+  label: string;
+  value: string;
+  loading: boolean;
+}) {
   return (
     <View style={styles.weatherStat}>
       <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
-      <Text style={styles.weatherStatValue}>{value}</Text>
+      <Text style={styles.weatherStatValue}>{loading ? '--' : value}</Text>
       <Text style={styles.weatherStatLabel}>{label}</Text>
     </View>
   );
@@ -208,6 +263,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   weatherCard: {
+    alignItems: 'center',
     backgroundColor: colors.card,
     borderColor: colors.line,
     borderRadius: 20,
@@ -227,6 +283,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 12,
+    minWidth: 0,
   },
   weatherIcon: {
     alignItems: 'center',
@@ -236,9 +293,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 56,
   },
+  weatherCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
   weatherTemp: {
     color: colors.text,
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '900',
     letterSpacing: 0,
   },
@@ -249,6 +310,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     marginTop: 2,
   },
+  weatherStatus: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0,
+    marginTop: 3,
+    maxWidth: '100%',
+  },
   weatherStats: {
     flexDirection: 'row',
     gap: 8,
@@ -257,13 +326,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FAFDFA',
     borderRadius: 16,
-    minWidth: 58,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+    minWidth: 82,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   weatherStatValue: {
     color: colors.text,
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: '900',
     letterSpacing: 0,
     marginTop: 2,
