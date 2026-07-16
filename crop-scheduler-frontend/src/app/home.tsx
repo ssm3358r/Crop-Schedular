@@ -3,6 +3,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
 import { HeroCard } from '@/components/HeroCard';
 import { HomeDashboard } from '@/components/home/HomeDashboard';
@@ -144,6 +145,12 @@ function VideoThumb({ color }: { color: string }) {
 }
 
 export default function HomeScreen() {
+  const { session } = useAuth();
+  const farmerName =
+    session?.user.farmer_profile?.name?.trim() ||
+    [session?.user.first_name, session?.user.last_name].filter(Boolean).join(' ').trim() ||
+    'Farmer';
+
   return (
     <HomeDashboard
       features={features}
@@ -178,7 +185,7 @@ export default function HomeScreen() {
 
         <View style={styles.greetingBlock}>
           <Text style={styles.greeting}>Good Morning 👋</Text>
-          <Text style={styles.welcome}>Welcome, Mohit</Text>
+          <Text style={styles.welcome}>Welcome, {farmerName}</Text>
           <Text style={styles.subtitle}>Let&apos;s keep your crops healthy today.</Text>
         </View>
 

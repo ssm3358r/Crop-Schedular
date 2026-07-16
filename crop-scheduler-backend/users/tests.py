@@ -1,5 +1,5 @@
-from django.test import TestCase
 from django.contrib.auth import get_user_model
+from django.test import TestCase
 from rest_framework.test import APIClient
 
 from farmers.models import Farmer
@@ -46,6 +46,21 @@ class AuthApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["user"]["role"], "admin")
         self.assertIn("access", response.data)
+
+    def test_admin_login_rejects_non_admin_user(self):
+        User.objects.create_user(username="farmeruser", password="secret123")
+
+        response = self.client.post(
+            "/api/auth/admin/login/",
+            {
+                "username": "farmeruser",
+                "password": "secret123",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("not authorized", str(response.data).lower())
 
     def test_health_endpoint_returns_ok(self):
         response = self.client.get("/api/health/")

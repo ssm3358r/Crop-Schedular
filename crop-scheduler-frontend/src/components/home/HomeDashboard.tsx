@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
 import { BottomNavigation } from './BottomNavigation';
 import { FeatureCard } from './FeatureCard';
@@ -48,7 +49,12 @@ export const HomeDashboard = memo(function HomeDashboard({
   products,
   navItems,
 }: HomeDashboardProps) {
+  const { session } = useAuth();
   const { width } = useWindowDimensions();
+  const farmerName =
+    session?.user.farmer_profile?.name?.trim() ||
+    [session?.user.first_name, session?.user.last_name].filter(Boolean).join(' ').trim() ||
+    'Farmer';
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(18);
   const featureCardWidth = Math.min(Math.max(width * 0.84, 272), 520);
@@ -87,7 +93,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         contentContainerStyle={styles.content}
         style={styles.screen}>
         <AnimatedView style={animatedStyle}>
-          <HomeHeader farmerName="Mohit" />
+          <HomeHeader farmerName={farmerName} />
 
           <WeatherCard />
 

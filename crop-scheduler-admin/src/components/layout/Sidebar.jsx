@@ -42,6 +42,8 @@ function Sidebar({ mobileOpen, onClose, variant }) {
 
   const handleLogout = () => {
     localStorage.removeItem('token')
+    localStorage.removeItem('refreshToken')
+    localStorage.removeItem('adminUser')
     navigate('/')
   }
 
