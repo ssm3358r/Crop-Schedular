@@ -1,6 +1,8 @@
+import axios from 'axios';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,13 +14,41 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthLogo } from '@/components/AuthLogo';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
+import { apiBaseUrl } from '@/utils/api';
 
 const signupRoute = '/signup' as never;
 const homeRoute = '/home' as never;
 
 export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login } = useAuth();
+
+  async function handleLogin() {
+    const trimmedPhone = phone.trim();
+
+    if (!trimmedPhone || !password) {
+      setErrorMessage('Enter your phone number and password.');
+      return;
+    }
+
+    setErrorMessage('');
+    setIsSubmitting(true);
+
+    try {
+      await login({ phone: trimmedPhone, password });
+      router.replace(homeRoute);
+    } catch (error) {
+      setErrorMessage(getAuthErrorMessage(error, 'Unable to sign in. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -32,29 +62,41 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.label}>Username</Text>
+          <Text style={styles.label}>Phone Number</Text>
           <TextInput
             autoCapitalize="none"
-            placeholder="Enter your username"
+            autoComplete="tel"
+            keyboardType="phone-pad"
+            onChangeText={setPhone}
+            placeholder="Enter your phone number"
             placeholderTextColor="#878B83"
             style={styles.input}
+            value={phone}
           />
 
           <Text style={styles.label}>Password</Text>
           <View style={styles.inputWithAction}>
             <TextInput
+              autoCapitalize="none"
+              onChangeText={setPassword}
               placeholder="Enter your password"
               placeholderTextColor="#878B83"
               secureTextEntry={!showPassword}
               style={styles.flexInput}
+              value={password}
             />
             <Pressable onPress={() => setShowPassword((value) => !value)} hitSlop={10}>
               <Text style={styles.showText}>{showPassword ? 'Hide' : 'Show'}</Text>
             </Pressable>
           </View>
 
-          <Pressable style={styles.primaryButton} onPress={() => router.replace(homeRoute)}>
-            <Text style={styles.primaryText}>Sign In</Text>
+          {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+
+          <Pressable
+            disabled={isSubmitting}
+            style={[styles.primaryButton, isSubmitting && styles.disabledButton]}
+            onPress={handleLogin}>
+            {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Sign In</Text>}
           </Pressable>
         </View>
 
@@ -71,6 +113,40 @@ export default function LoginScreen() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+function getAuthErrorMessage(error: unknown, fallback: string) {
+  if (!axios.isAxiosError(error)) {
+    return fallback;
+  }
+
+  const data = error.response?.data;
+
+  if (typeof data === 'string') {
+    return data;
+  }
+
+  if (data && typeof data === 'object') {
+    for (const value of Object.values(data as Record<string, unknown>)) {
+      if (typeof value === 'string') {
+        return value;
+      }
+
+      if (Array.isArray(value) && typeof value[0] === 'string') {
+        return value[0];
+      }
+    }
+  }
+
+  if (error.code === 'ECONNABORTED') {
+    return `Backend is taking too long to respond at ${apiBaseUrl}.`;
+  }
+
+  if (error.request && !error.response) {
+    return `Cannot reach backend at ${apiBaseUrl}. Check backend server and network.`;
+  }
+
+  return fallback;
 }
 
 const shadow = {
@@ -169,6 +245,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 28,
     minHeight: 62,
+  },
+  disabledButton: {
+    opacity: 0.72,
+  },
+  errorText: {
+    color: '#B42318',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0,
+    lineHeight: 20,
+    marginTop: 16,
   },
   primaryText: {
     color: '#FFFFFF',

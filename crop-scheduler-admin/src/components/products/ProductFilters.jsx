@@ -10,7 +10,7 @@ import {
   Stack,
 } from '@mui/material'
 import SearchBar from '@/components/ui/SearchBar.jsx'
-import { productCategories, productCrops, productStatuses, productTypes } from '@/data/productsData.js'
+import { productCategories, productCrops, productStatuses } from '@/data/productsData.js'
 
 const sortOptions = ['Newest First', 'Oldest First', 'Price: Low to High', 'Price: High to Low', 'Name A-Z']
 

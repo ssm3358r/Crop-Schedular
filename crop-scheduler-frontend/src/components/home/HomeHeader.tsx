@@ -34,10 +34,6 @@ export const HomeHeader = memo(function HomeHeader({ farmerName }: HomeHeaderPro
       </View>
 
       <View style={styles.headerActions}>
-        <View style={styles.weatherBadge}>
-          <MaterialCommunityIcons name="weather-partly-cloudy" size={18} color={colors.primary} />
-          <Text style={styles.weatherText}>28°C</Text>
-        </View>
         <PressScale accessibilityRole="button" accessibilityLabel="Notifications" style={styles.notificationButton}>
           <MaterialCommunityIcons name="bell-outline" size={22} color={colors.text} />
           <View style={styles.notificationDot} />
@@ -98,23 +94,6 @@ const styles = StyleSheet.create({
   headerActions: {
     alignItems: 'flex-end',
     gap: 8,
-  },
-  weatherBadge: {
-    alignItems: 'center',
-    backgroundColor: '#EAF6EB',
-    borderColor: '#D7E9DA',
-    borderRadius: 18,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 5,
-    minHeight: 36,
-    paddingHorizontal: 10,
-  },
-  weatherText: {
-    color: colors.primary,
-    fontSize: 13,
-    fontWeight: '900',
-    letterSpacing: 0,
   },
   notificationButton: {
     alignItems: 'center',

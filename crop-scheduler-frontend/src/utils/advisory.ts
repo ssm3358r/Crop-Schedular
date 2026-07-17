@@ -31,6 +31,30 @@ export type AdvisoryItem = {
   scientificName?: string;
 };
 
+export type PestFilter = 'Insects' | 'Mites' | 'Borers' | 'Sucking Pests' | 'Chewing Pests';
+
+export type PestCatalogItem = {
+  id: string;
+  name: string;
+  scientificName?: string;
+  badgeLabel: string;
+  filters: PestFilter[];
+  imageKey?: string;
+  advisory: AdvisoryItem;
+};
+
+export type DiseaseFilter = 'Fungal' | 'Bacterial' | 'Viral' | 'Physiological';
+
+export type DiseaseCatalogItem = {
+  id: string;
+  name: string;
+  scientificName?: string;
+  badgeLabel: string;
+  filters: DiseaseFilter[];
+  imageKey?: string;
+  advisory: AdvisoryItem;
+};
+
 type RawAdvisory = {
   id: string;
   name: string;
@@ -43,6 +67,8 @@ type RawAdvisory = {
   solution?: AdvisorySolution;
   recommendedProducts?: RecommendedProduct[];
   scientificName?: string;
+  causalOrganisms?: string[];
+  vector?: string;
 };
 
 type RawNutritionStage = {
@@ -129,7 +155,7 @@ function normalizeStandardItem(item: RawAdvisory, crop: CropId, category: Exclud
     damage: item.damage ?? [],
     solution: normalizeSolution(item.solution),
     recommendedProducts: item.recommendedProducts ?? [],
-    scientificName: item.scientificName,
+    scientificName: item.scientificName ?? item.causalOrganisms?.join(', ') ?? item.vector,
   };
 }
 
@@ -165,6 +191,128 @@ export function getAdvisories(crop: CropId, category: AdvisoryCategory): Advisor
   }
 
   return (records as RawAdvisory[]).map((item) => normalizeStandardItem(item, crop, category));
+}
+
+function getPestFilters(item: AdvisoryItem): PestFilter[] {
+  const value = [item.id, item.name, item.scientificName, item.whatIsIt, ...item.symptoms, ...item.damage]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  const filters = new Set<PestFilter>();
+
+  if (value.includes('mite')) {
+    filters.add('Mites');
+  } else {
+    filters.add('Insects');
+  }
+
+  if (value.includes('borer') || value.includes('bollworm') || value.includes('fruit borer')) {
+    filters.add('Borers');
+  }
+
+  if (value.includes('sap') || value.includes('sucking') || value.includes('aphid') || value.includes('whitefly') || value.includes('jassid') || value.includes('thrips')) {
+    filters.add('Sucking Pests');
+  }
+
+  if (value.includes('chewing') || value.includes('caterpillar') || value.includes('bollworm') || value.includes('borer')) {
+    filters.add('Chewing Pests');
+  }
+
+  return Array.from(filters);
+}
+
+function getPestBadge(filters: PestFilter[]) {
+  if (filters.includes('Sucking Pests')) {
+    return 'Sucking Pest';
+  }
+
+  if (filters.includes('Chewing Pests')) {
+    return 'Chewing Pest';
+  }
+
+  if (filters.includes('Borers')) {
+    return 'Borer';
+  }
+
+  if (filters.includes('Mites')) {
+    return 'Mite';
+  }
+
+  return 'Insect';
+}
+
+export function getPestCatalog(crop: CropId): PestCatalogItem[] {
+  return getAdvisories(crop, 'pest').map((advisory) => {
+    const filters = getPestFilters(advisory);
+
+    return {
+      id: advisory.id,
+      name: advisory.name,
+      scientificName: advisory.scientificName,
+      badgeLabel: getPestBadge(filters),
+      filters,
+      imageKey: advisory.imageKey,
+      advisory,
+    };
+  });
+}
+
+function getDiseaseFilters(item: AdvisoryItem): DiseaseFilter[] {
+  const value = [item.id, item.name, item.scientificName, item.whatIsIt, ...item.whenOccurs, ...item.symptoms, ...item.damage]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  const filters = new Set<DiseaseFilter>();
+
+  if (value.includes('virus') || value.includes('viral') || value.includes('clcuv')) {
+    filters.add('Viral');
+  }
+
+  if (value.includes('bacteria') || value.includes('bacterial')) {
+    filters.add('Bacterial');
+  }
+
+  if (value.includes('physiological') || value.includes('deficiency') || value.includes('potassium')) {
+    filters.add('Physiological');
+  }
+
+  if (filters.size === 0 || value.includes('fungal') || value.includes('fungus') || value.includes('fusarium') || value.includes('rhizoctonia') || value.includes('colletotrichum')) {
+    filters.add('Fungal');
+  }
+
+  return Array.from(filters);
+}
+
+function getDiseaseBadge(filters: DiseaseFilter[]) {
+  if (filters.includes('Viral')) {
+    return 'Viral Disease';
+  }
+
+  if (filters.includes('Bacterial')) {
+    return 'Bacterial Disease';
+  }
+
+  if (filters.includes('Physiological')) {
+    return 'Physiological Disorder';
+  }
+
+  return 'Fungal Disease';
+}
+
+export function getDiseaseCatalog(crop: CropId): DiseaseCatalogItem[] {
+  return getAdvisories(crop, 'disease').map((advisory) => {
+    const filters = getDiseaseFilters(advisory);
+
+    return {
+      id: advisory.id,
+      name: advisory.name,
+      scientificName: advisory.scientificName,
+      badgeLabel: getDiseaseBadge(filters),
+      filters,
+      imageKey: advisory.imageKey,
+      advisory,
+    };
+  });
 }
 
 export function filterAdvisoriesByStage(crop: CropId, category: AdvisoryCategory, stage: string): AdvisoryItem[] {

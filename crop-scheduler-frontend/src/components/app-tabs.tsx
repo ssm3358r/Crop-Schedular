@@ -14,6 +14,8 @@ export default function AppTabs() {
       <Stack.Screen name="category-selection" />
       <Stack.Screen name="pest-list" />
       <Stack.Screen name="disease-list" />
+      <Stack.Screen name="Pests" />
+      <Stack.Screen name="Diseases" />
       <Stack.Screen name="nutrition-advisory" />
       <Stack.Screen name="NutritionStagesScreen" />
       <Stack.Screen name="NutritionDetailScreen" />

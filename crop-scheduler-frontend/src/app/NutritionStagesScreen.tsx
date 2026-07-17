@@ -1,32 +1,42 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Image, ListRenderItem, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { NutritionCard } from '@/components/NutritionCard';
-import { parseCrop } from '@/utils/advisory';
+import type { CropId } from '@/utils/advisory';
 import { getNutritionStages, NutritionStage } from '@/utils/nutrition';
 import { getNutritionImageSource } from '@/utils/nutritionImages';
 import { colors } from '@/constants/colors';
 import type { HomeIconName } from '@/components/home/types';
 
-const lightGreen = '#EAF5E8';
-
 const icons = {
   back: 'chevron-left',
   nutrition: 'water-outline',
   search: 'magnify',
+  arrow: 'chevron-right',
 } satisfies Record<string, HomeIconName>;
 
 const shadow = {
-  shadowColor: '#1B5E20',
+  shadowColor: '#0F2E1C',
   shadowOffset: { width: 0, height: 10 },
-  shadowOpacity: 0.1,
+  shadowOpacity: 0.08,
   shadowRadius: 18,
-  elevation: 5,
+  elevation: 4,
 };
+
+const cropFilters: { label: string; value: CropId }[] = [
+  { label: '🌶 Chilli', value: 'chilli' },
+  { label: '🌿 Cotton', value: 'cotton' },
+];
+
+function getInitialCrop(value: string | string[] | undefined): CropId {
+  if (value === 'cotton') {
+    return 'cotton';
+  }
+
+  return 'chilli';
+}
 
 function AppIcon({ name, size = 22, color = colors.primary }: { name: HomeIconName; size?: number; color?: string }) {
   return <MaterialCommunityIcons name={name} size={size} color={color} />;
@@ -36,7 +46,7 @@ function EmptyState() {
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIcon}>
-        <AppIcon name={icons.nutrition} size={36} />
+        <AppIcon name={icons.nutrition} size={36} color={colors.primary} />
       </View>
       <Text style={styles.emptyTitle}>No nutrition stage found</Text>
       <Text style={styles.emptySubtitle}>Try a different search term.</Text>
@@ -44,13 +54,51 @@ function EmptyState() {
   );
 }
 
+function NutritionListCard({ item, cropType }: { item: NutritionStage; cropType: CropId }) {
+  const openDetails = () => {
+    router.push({
+      pathname: '/NutritionDetailScreen' as never,
+      params: { cropType, stageId: item.id },
+    });
+  };
+
+  return (
+    <TouchableOpacity activeOpacity={0.86} style={styles.card} onPress={openDetails}>
+      <Image source={getNutritionImageSource(cropType, item.id)} resizeMode="cover" style={styles.nutritionImage} />
+      <View style={styles.cardCopy}>
+        <Text numberOfLines={1} style={styles.nutritionName}>
+          {item.title}
+        </Text>
+        <Text numberOfLines={1} style={styles.duration}>
+          {item.duration}
+        </Text>
+        <View style={styles.badge}>
+          <View style={styles.badgeDot} />
+          <Text numberOfLines={1} style={styles.badgeText}>
+            Nutrition Advisory
+          </Text>
+        </View>
+      </View>
+      <View style={styles.arrowButton}>
+        <AppIcon name={icons.arrow} size={22} color={colors.primary} />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function NutritionStagesScreen() {
   const params = useLocalSearchParams<{ crop?: string; cropType?: string }>();
-  const cropType = parseCrop(params.cropType ?? params.crop);
-  const cropName = cropType === 'chilli' ? 'Chilli' : 'Cotton';
+  const routeCrop = params.cropType ?? params.crop;
+  const [selectedCrop, setSelectedCrop] = useState<CropId>(() => getInitialCrop(routeCrop));
+  const cropName = selectedCrop === 'chilli' ? 'Chilli' : 'Cotton';
   const [query, setQuery] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
-  const stages = useMemo(() => getNutritionStages(cropType), [cropType]);
+  const stages = useMemo(() => getNutritionStages(selectedCrop), [selectedCrop]);
+
+  useEffect(() => {
+    if (routeCrop === 'chilli' || routeCrop === 'cotton') {
+      setSelectedCrop(routeCrop);
+    }
+  }, [routeCrop]);
 
   const filteredStages = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -66,24 +114,9 @@ export default function NutritionStagesScreen() {
     );
   }, [query, stages]);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 450);
-  }, []);
-
-  const renderItem = ({ item, index }: { item: NutritionStage; index: number }) => (
-    <Animated.View entering={FadeInUp.delay(index * 45).duration(240)}>
-      <NutritionCard
-        stage={item}
-        imageSource={getNutritionImageSource(cropType, item.id)}
-        onPress={() =>
-          router.push({
-            pathname: '/NutritionDetailScreen' as never,
-            params: { cropType, stageId: item.id },
-          })
-        }
-      />
-    </Animated.View>
+  const renderItem: ListRenderItem<NutritionStage> = useCallback(
+    ({ item }) => <NutritionListCard item={item} cropType={selectedCrop} />,
+    [selectedCrop],
   );
 
   return (
@@ -94,28 +127,52 @@ export default function NutritionStagesScreen() {
         </Pressable>
         <View style={styles.headerCopy}>
           <Text style={styles.eyebrow}>{cropName} Advisory</Text>
-          <Text style={styles.title}>Nutrition Management</Text>
-          <Text style={styles.subtitle}>Stage-wise nutrient planning</Text>
+          <Text style={styles.title}>Nutrition</Text>
+          <Text style={styles.subtitle}>Browse nutrition recommendations for your selected crop.</Text>
         </View>
       </View>
 
-      <View style={styles.searchWrap}>
-        <AppIcon name={icons.search} size={18} color={colors.muted} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search nutrition stages"
-          placeholderTextColor={colors.muted}
-          style={styles.searchInput}
+      <View style={styles.controls}>
+        <View style={styles.searchWrap}>
+          <AppIcon name={icons.search} size={18} color={colors.muted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search nutrition stages"
+            placeholderTextColor={colors.muted}
+            style={styles.searchInput}
+          />
+        </View>
+
+        <FlatList
+          data={cropFilters}
+          horizontal
+          keyExtractor={(item) => item.value}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterList}
+          renderItem={({ item }) => {
+            const isActive = selectedCrop === item.value;
+
+            return (
+              <Pressable
+                style={[styles.filterChip, isActive && styles.filterChipActive]}
+                onPress={() => setSelectedCrop(item.value)}>
+                <Text style={[styles.filterText, isActive && styles.filterTextActive]}>{item.label}</Text>
+              </Pressable>
+            );
+          }}
         />
       </View>
 
       <FlatList
         data={filteredStages}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => `${item.cropType}-${item.id}`}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+        removeClippedSubviews
         renderItem={renderItem}
         contentContainerStyle={[styles.listContent, filteredStages.length === 0 && styles.emptyList]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListEmptyComponent={<EmptyState />}
         showsVerticalScrollIndicator={false}
       />
@@ -125,17 +182,16 @@ export default function NutritionStagesScreen() {
 
 const styles = StyleSheet.create({
   safeArea: {
+    backgroundColor: '#F8FAF5',
     flex: 1,
-    backgroundColor: colors.background,
   },
   header: {
     alignItems: 'flex-start',
-    backgroundColor: colors.primary,
     flexDirection: 'row',
     gap: 14,
+    paddingBottom: 18,
     paddingHorizontal: 16,
-    paddingTop: 18,
-    paddingBottom: 24,
+    paddingTop: 14,
   },
   backButton: {
     alignItems: 'center',
@@ -150,41 +206,46 @@ const styles = StyleSheet.create({
   },
   headerCopy: {
     flex: 1,
+    paddingTop: 2,
   },
   eyebrow: {
-    color: '#DDEFE5',
-    fontSize: 13,
+    color: colors.primary,
+    fontSize: 12,
     fontWeight: '900',
     letterSpacing: 0,
     textTransform: 'uppercase',
   },
   title: {
-    color: '#FFFFFF',
-    fontSize: 28,
+    color: colors.text,
+    fontSize: 30,
     fontWeight: '900',
     letterSpacing: 0,
-    lineHeight: 34,
+    lineHeight: 36,
     marginTop: 2,
   },
   subtitle: {
-    color: '#DDEFE5',
+    color: colors.muted,
     fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0,
     lineHeight: 21,
-    marginTop: 3,
+    marginTop: 4,
+  },
+  controls: {
+    gap: 14,
+    paddingBottom: 8,
+    paddingHorizontal: 16,
   },
   searchWrap: {
     alignItems: 'center',
     backgroundColor: colors.card,
     borderColor: colors.line,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
-    margin: 16,
-    minHeight: 50,
-    paddingHorizontal: 14,
+    minHeight: 56,
+    paddingHorizontal: 16,
     ...shadow,
   },
   searchInput: {
@@ -193,11 +254,112 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0,
-    paddingVertical: 0,
+    minWidth: 0,
+  },
+  filterList: {
+    gap: 10,
+    paddingRight: 16,
+  },
+  filterChip: {
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderColor: colors.line,
+    borderRadius: 999,
+    borderWidth: 1,
+    justifyContent: 'center',
+    minHeight: 38,
+    paddingHorizontal: 16,
+  },
+  filterChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterText: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0,
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
   },
   listContent: {
-    paddingHorizontal: 16,
+    gap: 14,
     paddingBottom: 28,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  card: {
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderColor: colors.line,
+    borderRadius: 20,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 14,
+    minHeight: 112,
+    padding: 18,
+    ...shadow,
+  },
+  nutritionImage: {
+    backgroundColor: colors.mint,
+    borderRadius: 18,
+    height: 72,
+    width: 72,
+  },
+  cardCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  nutritionName: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: '900',
+    letterSpacing: 0,
+    lineHeight: 22,
+  },
+  duration: {
+    color: colors.muted,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0,
+    lineHeight: 20,
+    marginTop: 4,
+  },
+  badge: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: colors.mint,
+    borderColor: colors.line,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 7,
+    marginTop: 10,
+    maxWidth: '100%',
+    minHeight: 30,
+    paddingHorizontal: 10,
+  },
+  badgeDot: {
+    backgroundColor: colors.success,
+    borderRadius: 5,
+    height: 10,
+    width: 10,
+  },
+  badgeText: {
+    color: colors.primary,
+    flexShrink: 1,
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 0,
+  },
+  arrowButton: {
+    alignItems: 'center',
+    backgroundColor: colors.mint,
+    borderRadius: 17,
+    height: 34,
+    justifyContent: 'center',
+    width: 34,
   },
   emptyList: {
     flexGrow: 1,
@@ -209,18 +371,22 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     alignItems: 'center',
-    backgroundColor: lightGreen,
-    borderRadius: 34,
-    height: 68,
+    backgroundColor: colors.card,
+    borderColor: colors.line,
+    borderRadius: 36,
+    borderWidth: 1,
+    height: 72,
     justifyContent: 'center',
-    width: 68,
+    width: 72,
+    ...shadow,
   },
   emptyTitle: {
     color: colors.text,
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: '900',
     letterSpacing: 0,
-    marginTop: 14,
+    lineHeight: 28,
+    marginTop: 16,
     textAlign: 'center',
   },
   emptySubtitle: {
@@ -228,6 +394,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0,
+    lineHeight: 22,
     marginTop: 6,
     textAlign: 'center',
   },
