@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -41,9 +42,9 @@ type HomeDashboardProps = {
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 const quickActions = [
-  { icon: 'bug-outline', label: 'Disease', color: '#FCE7F0', accent: '#D85B8F' },
+  { icon: 'virus-outline' as HomeIconName, label: 'Disease', color: '#FCE7F0', accent: '#D85B8F' },
   { icon: 'flask-outline', label: 'Nutrition', color: '#E8F5E9', accent: colors.primary },
-  { icon: 'spray' as HomeIconName, label: 'Pesticides', color: '#E3F2FD', accent: '#2D76B9' },
+  { icon: 'bug-outline' as HomeIconName, label: 'Pests', color: '#E3F2FD', accent: '#2D76B9' },
 ] as const;
 
 const recentActivity = [
@@ -74,6 +75,18 @@ export const HomeDashboard = memo(function HomeDashboard({
 
   const goToSelectCrop = useCallback(() => {
     router.push('/select-crop');
+  }, []);
+
+  const goToPests = useCallback(() => {
+    router.push('/Pests' as never);
+  }, []);
+
+  const goToDiseases = useCallback(() => {
+    router.push('/Diseases' as never);
+  }, []);
+
+  const goToNutrition = useCallback(() => {
+    router.push('/NutritionStagesScreen' as never);
   }, []);
 
   const renderProduct = useCallback(({ item }: { item: ProductItem }) => <ProductCard item={item} />, []);
@@ -111,7 +124,19 @@ export const HomeDashboard = memo(function HomeDashboard({
           <SectionTitle title="Quick Actions" />
           <View style={styles.quickGrid}>
             {quickActions.map((action) => (
-              <QuickActionCard key={action.label} {...action} />
+              <QuickActionCard
+                key={action.label}
+                {...action}
+                onPress={
+                  action.label === 'Disease'
+                    ? goToDiseases
+                    : action.label === 'Pests'
+                      ? goToPests
+                      : action.label === 'Nutrition'
+                        ? goToNutrition
+                        : undefined
+                }
+              />
             ))}
           </View>
 
@@ -233,19 +258,21 @@ function QuickActionCard({
   label,
   color,
   accent,
+  onPress,
 }: {
   icon: ProductItem['icon'];
   label: string;
   color: string;
   accent: string;
+  onPress?: () => void;
 }) {
   return (
-    <View style={styles.quickCard}>
+    <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.quickCardPressed]} onPress={onPress}>
       <View style={[styles.quickIcon, { backgroundColor: color }]}>
         <MaterialCommunityIcons name={icon} size={24} color={accent} />
       </View>
       <Animated.Text style={styles.quickText}>{label}</Animated.Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -365,6 +392,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 14,
     elevation: 2,
+  },
+  quickCardPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
   },
   quickIcon: {
     alignItems: 'center',
