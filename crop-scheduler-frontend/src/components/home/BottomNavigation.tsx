@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +12,20 @@ type BottomNavigationProps = {
 };
 
 export const BottomNavigation = memo(function BottomNavigation({ items }: BottomNavigationProps) {
+  const openItem = (label: string) => {
+    if (label === 'Home') {
+      router.push('/');
+    }
+
+    if (label === 'Advisory') {
+      router.push('/select-crop');
+    }
+
+    if (label === 'Products') {
+      router.push('/ProductListScreen');
+    }
+  };
+
   return (
     <View style={styles.bottomNav}>
       {items.map((item) => (
@@ -19,6 +34,7 @@ export const BottomNavigation = memo(function BottomNavigation({ items }: Bottom
           accessibilityRole="tab"
           accessibilityState={{ selected: Boolean(item.active) }}
           accessibilityLabel={item.label}
+          onPress={() => openItem(item.label)}
           style={[styles.navItem, item.active && styles.navItemActive]}>
           {item.active ? <View style={styles.activeIndicator} /> : null}
           <MaterialCommunityIcons

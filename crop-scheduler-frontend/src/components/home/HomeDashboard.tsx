@@ -16,6 +16,7 @@ import { BottomNavigation } from './BottomNavigation';
 import { FeatureCard } from './FeatureCard';
 import { HomeHeader } from './HomeHeader';
 import { ProductCard } from './ProductCard';
+import { PressScale } from './PressScale';
 import { SectionTitle } from './SectionTitle';
 import type { FeatureItem, HomeIconName, NavItem, ProductItem } from './types';
 
@@ -67,17 +68,30 @@ export const HomeDashboard = memo(function HomeDashboard({
     router.push('/select-crop');
   }, []);
 
-  const renderProduct = useCallback(({ item }: { item: ProductItem }) => <ProductCard item={item} />, []);
+  const goToProducts = useCallback(() => {
+    router.push('/ProductListScreen');
+  }, []);
+
+  const renderProduct = useCallback(
+    ({ item }: { item: ProductItem }) => <ProductCard item={item} onPress={goToProducts} />,
+    [goToProducts]
+  );
   const renderFeature = useCallback(
     ({ item }: { item: FeatureItem }) => (
       <View style={[styles.featureCardWrap, { width: featureCardWidth }]}>
         <FeatureCard
           item={item}
-          onPress={item.title === 'Crop Advisory' ? goToSelectCrop : undefined}
+          onPress={
+            item.title === 'Crop Advisory'
+              ? goToSelectCrop
+              : item.title === 'Product Catalog'
+                ? goToProducts
+                : undefined
+          }
         />
       </View>
     ),
-    [featureCardWidth, goToSelectCrop]
+    [featureCardWidth, goToProducts, goToSelectCrop]
   );
 
   return (
@@ -94,7 +108,11 @@ export const HomeDashboard = memo(function HomeDashboard({
           <SectionTitle title="Quick Actions" />
           <View style={styles.quickGrid}>
             {quickActions.map((action) => (
-              <QuickActionCard key={action.label} {...action} />
+              <QuickActionCard
+                key={action.label}
+                {...action}
+                onPress={action.label === 'Products' ? goToProducts : undefined}
+              />
             ))}
           </View>
 
@@ -110,7 +128,7 @@ export const HomeDashboard = memo(function HomeDashboard({
             decelerationRate="fast"
           />
 
-          <SectionTitle title="Product Catalog" action="View all" />
+          <SectionTitle title="Product Catalog" action="View all" onActionPress={goToProducts} />
           <FlatList
             data={products}
             horizontal
@@ -178,19 +196,21 @@ function QuickActionCard({
   label,
   color,
   accent,
+  onPress,
 }: {
   icon: ProductItem['icon'];
   label: string;
   color: string;
   accent: string;
+  onPress?: () => void;
 }) {
   return (
-    <View style={styles.quickCard}>
+    <PressScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.quickCard}>
       <View style={[styles.quickIcon, { backgroundColor: color }]}>
         <MaterialCommunityIcons name={icon} size={24} color={accent} />
       </View>
       <Animated.Text style={styles.quickText}>{label}</Animated.Text>
-    </View>
+    </PressScale>
   );
 }
 

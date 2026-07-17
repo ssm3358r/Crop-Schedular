@@ -16,7 +16,7 @@ export const nutrition: Product[] = [
     safetyPrecautions: [],
     packSizes: ["1 L", "500 ml", "250 ml"],
     crops: ["Cotton", "Chilli"],
-    image: require("../../../../assets/images/Products/Apollo.png"),
+    image: require("../../../../assets/images/products/Apollo.png"),
     video: "",
     featured: true,
     rating: 4.9,
