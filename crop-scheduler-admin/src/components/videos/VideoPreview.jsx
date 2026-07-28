@@ -57,7 +57,17 @@ function VideoPreview({ open, video, onClose }) {
       </DialogTitle>
 
       <DialogContent sx={{ pt: 1 }}>
-        <VideoThumbnail video={video} size="large" />
+        {video.videoUrl ? (
+          <Box
+            component="video"
+            controls
+            src={video.videoUrl}
+            poster={video.thumbnailUrl || undefined}
+            sx={{ width: '100%', maxHeight: 360, borderRadius: 2, bgcolor: '#000' }}
+          />
+        ) : (
+          <VideoThumbnail video={video} size="large" />
+        )}
 
         <Typography variant="h5" fontWeight={700} sx={{ mt: 2.5 }}>
           {video.title}
@@ -96,11 +106,7 @@ function VideoPreview({ open, video, onClose }) {
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem
-              icon={<CalendarMonth fontSize="small" />}
-              label="Upload Date"
-              value={video.uploadDate}
-            />
+            <DetailItem icon={<CalendarMonth fontSize="small" />} label="Upload Date" value={video.uploadDate} />
           </Grid>
         </Grid>
       </DialogContent>

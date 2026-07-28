@@ -1,8 +1,7 @@
 import axios from 'axios';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,35 +15,61 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthLogo } from '@/components/AuthLogo';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
-import { apiBaseUrl } from '@/utils/api';
 
 const signupRoute = '/signup' as never;
 const homeRoute = '/home' as never;
 
+function getErrorMessage(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data;
+
+    if (typeof data === 'string') {
+      return data;
+    }
+
+    if (data && typeof data === 'object') {
+      const messages = Object.values(data)
+        .flatMap((value) => (Array.isArray(value) ? value : [value]))
+        .filter((value): value is string => typeof value === 'string');
+
+      if (messages.length > 0) {
+        return messages[0];
+      }
+    }
+  }
+
+  return 'Unable to sign in right now. Please try again.';
+}
+
 export default function LoginScreen() {
-  const [showPassword, setShowPassword] = useState(false);
+  const { isAuthenticated, isHydrating, login } = useAuth();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { login } = useAuth();
+  const [errorMessage, setErrorMessage] = useState('');
+
+  if (isHydrating) {
+    return null;
+  }
+
+  if (isAuthenticated) {
+    return <Redirect href={homeRoute} />;
+  }
 
   async function handleLogin() {
-    const trimmedPhone = phone.trim();
-
-    if (!trimmedPhone || !password) {
-      setErrorMessage('Enter your phone number and password.');
+    if (!phone.trim() || !password) {
+      setErrorMessage('Please enter your phone number and password.');
       return;
     }
 
-    setErrorMessage('');
-    setIsSubmitting(true);
-
     try {
-      await login({ phone: trimmedPhone, password });
+      setIsSubmitting(true);
+      setErrorMessage('');
+      await login({ phone: phone.trim(), password });
       router.replace(homeRoute);
     } catch (error) {
-      setErrorMessage(getAuthErrorMessage(error, 'Unable to sign in. Please try again.'));
+      setErrorMessage(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -92,16 +117,13 @@ export default function LoginScreen() {
 
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
-          <Pressable
-            disabled={isSubmitting}
-            style={[styles.primaryButton, isSubmitting && styles.disabledButton]}
-            onPress={handleLogin}>
-            {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Sign In</Text>}
+          <Pressable style={[styles.primaryButton, isSubmitting && styles.buttonDisabled]} onPress={handleLogin} disabled={isSubmitting}>
+            <Text style={styles.primaryText}>{isSubmitting ? 'Signing In...' : 'Sign In'}</Text>
           </Pressable>
         </View>
 
         <Pressable style={styles.altRow} onPress={() => router.push(signupRoute)}>
-          <Text style={styles.altText}>Don&apos;t have an account? </Text>
+          <Text style={styles.altText}>Don't have an account? </Text>
           <Text style={styles.altLink}>Create one</Text>
         </Pressable>
 
@@ -109,44 +131,10 @@ export default function LoginScreen() {
           <Text style={styles.guestText}>Continue without login</Text>
         </Pressable>
 
-        <Text style={styles.version}>Farm Prosperity Solutions · v2.0</Text>
+        <Text style={styles.version}>Farm Prosperity Solutions | v2.0</Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
-}
-
-function getAuthErrorMessage(error: unknown, fallback: string) {
-  if (!axios.isAxiosError(error)) {
-    return fallback;
-  }
-
-  const data = error.response?.data;
-
-  if (typeof data === 'string') {
-    return data;
-  }
-
-  if (data && typeof data === 'object') {
-    for (const value of Object.values(data as Record<string, unknown>)) {
-      if (typeof value === 'string') {
-        return value;
-      }
-
-      if (Array.isArray(value) && typeof value[0] === 'string') {
-        return value[0];
-      }
-    }
-  }
-
-  if (error.code === 'ECONNABORTED') {
-    return `Backend is taking too long to respond at ${apiBaseUrl}.`;
-  }
-
-  if (error.request && !error.response) {
-    return `Cannot reach backend at ${apiBaseUrl}. Check backend server and network.`;
-  }
-
-  return fallback;
 }
 
 const shadow = {
@@ -238,6 +226,12 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 0,
   },
+  errorText: {
+    color: '#B42318',
+    fontSize: 14,
+    fontWeight: '700',
+    marginTop: 14,
+  },
   primaryButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
@@ -246,16 +240,8 @@ const styles = StyleSheet.create({
     marginTop: 28,
     minHeight: 62,
   },
-  disabledButton: {
-    opacity: 0.72,
-  },
-  errorText: {
-    color: '#B42318',
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0,
-    lineHeight: 20,
-    marginTop: 16,
+  buttonDisabled: {
+    opacity: 0.7,
   },
   primaryText: {
     color: '#FFFFFF',
@@ -284,9 +270,9 @@ const styles = StyleSheet.create({
   },
   guestButton: {
     alignItems: 'center',
-    minHeight: 36,
     justifyContent: 'center',
     marginTop: 8,
+    minHeight: 36,
   },
   guestText: {
     color: colors.primary,

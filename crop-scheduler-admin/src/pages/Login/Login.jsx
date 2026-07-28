@@ -3,6 +3,7 @@ import { Avatar, Box, Button, Card, CardContent, TextField, Typography } from '@
 import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import apiClient from '@/api/axios.js'
 
 function Login() {
   const navigate = useNavigate()
@@ -11,10 +12,11 @@ function Login() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      email: '',
+      username: '',
       password: '',
     },
   })
@@ -23,10 +25,33 @@ function Login() {
     return <Navigate to="/dashboard" replace />
   }
 
-  const onSubmit = () => {
-    localStorage.setItem('token', 'demo-admin-token')
-    toast.success('Welcome back, Admin!')
-    navigate('/dashboard')
+  const onSubmit = async (formData) => {
+    try {
+      const { data } = await apiClient.post('/auth/admin/login/', {
+        username: formData.username,
+        password: formData.password,
+      })
+
+      localStorage.setItem('token', data.access)
+      localStorage.setItem('refreshToken', data.refresh)
+      localStorage.setItem('adminUser', JSON.stringify(data.user))
+
+      toast.success(`Welcome back${data.user?.first_name ? `, ${data.user.first_name}` : ''}!`)
+      navigate('/dashboard')
+    } catch (error) {
+      const message =
+        error.response?.data?.non_field_errors?.[0] ||
+        error.response?.data?.detail ||
+        (error.request
+          ? 'Backend is not reachable. Check that Django is running and restart it after the CORS update.'
+          : 'Unable to sign in with those credentials.')
+
+      setError('root', {
+        type: 'server',
+        message,
+      })
+      toast.error(message)
+    }
   }
 
   return (
@@ -47,18 +72,14 @@ function Login() {
         <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField
             fullWidth
-            label="Email"
+            label="Username"
             margin="normal"
-            autoComplete="email"
-            {...register('email', {
-              required: 'Email is required',
-              pattern: {
-                value: /^\S+@\S+\.\S+$/,
-                message: 'Enter a valid email',
-              },
+            autoComplete="username"
+            {...register('username', {
+              required: 'Username is required',
             })}
-            error={Boolean(errors.email)}
-            helperText={errors.email?.message}
+            error={Boolean(errors.username)}
+            helperText={errors.username?.message}
           />
 
           <TextField
@@ -78,8 +99,14 @@ function Login() {
             helperText={errors.password?.message}
           />
 
-          <Button fullWidth type="submit" variant="contained" size="large" sx={{ mt: 3 }}>
-            Login
+          {errors.root?.message ? (
+            <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+              {errors.root.message}
+            </Typography>
+          ) : null}
+
+          <Button fullWidth type="submit" variant="contained" size="large" sx={{ mt: 3 }} disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in...' : 'Login'}
           </Button>
         </Box>
       </CardContent>

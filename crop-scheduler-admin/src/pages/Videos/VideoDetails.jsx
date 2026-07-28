@@ -8,12 +8,15 @@ import {
   Visibility,
 } from '@mui/icons-material'
 import { Box, Button, Chip, Grid, Stack, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import { fetchVideo, formatViews } from '@/api/videos.js'
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton.jsx'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import SectionCard from '@/components/ui/SectionCard.jsx'
 import StatusChip from '@/components/ui/StatusChip.jsx'
 import VideoThumbnail from '@/components/videos/VideoThumbnail.jsx'
-import { formatViews, getVideoById } from '@/data/videosData.js'
 
 function DetailRow({ label, value }) {
   return (
@@ -31,7 +34,28 @@ function DetailRow({ label, value }) {
 function VideoDetails() {
   const navigate = useNavigate()
   const { id } = useParams()
-  const video = getVideoById(id)
+  const [video, setVideo] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadVideo = async () => {
+      try {
+        setLoading(true)
+        const data = await fetchVideo(id)
+        setVideo(data)
+      } catch (error) {
+        toast.error('Video not found.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadVideo()
+  }, [id])
+
+  if (loading) {
+    return <LoadingSkeleton variant="card" height={480} />
+  }
 
   if (!video) {
     return (
@@ -53,19 +77,10 @@ function VideoDetails() {
         ]}
         actions={
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <Button
-              variant="outlined"
-              color="inherit"
-              startIcon={<ArrowBack />}
-              onClick={() => navigate('/videos')}
-            >
+            <Button variant="outlined" color="inherit" startIcon={<ArrowBack />} onClick={() => navigate('/videos')}>
               Back
             </Button>
-            <Button
-              variant="contained"
-              startIcon={<EditOutlined />}
-              onClick={() => navigate(`/videos/edit/${video.id}`)}
-            >
+            <Button variant="contained" startIcon={<EditOutlined />} onClick={() => navigate(`/videos/edit/${video.id}`)}>
               Edit Video
             </Button>
           </Stack>
@@ -75,7 +90,11 @@ function VideoDetails() {
       <Grid container spacing={{ xs: 2, sm: 3 }}>
         <Grid size={{ xs: 12, lg: 7 }}>
           <SectionCard title="Preview">
-            <VideoThumbnail video={video} size="large" />
+            {video.videoUrl ? (
+              <Box component="video" controls src={video.videoUrl} poster={video.thumbnailUrl || undefined} sx={{ width: '100%', borderRadius: 2, bgcolor: '#000' }} />
+            ) : (
+              <VideoThumbnail video={video} size="large" />
+            )}
             <Typography variant="body1" color="text.secondary" sx={{ mt: 2.5, lineHeight: 1.8 }}>
               {video.description}
             </Typography>
@@ -93,11 +112,12 @@ function VideoDetails() {
             <DetailRow label="Views" value={formatViews(video.views)} />
             <DetailRow label="Duration" value={video.duration} />
             <DetailRow label="Related Crop" value={video.relatedCrop} />
-            <DetailRow label="Product" value={video.product ?? '—'} />
+            <DetailRow label="Product" value={video.product ?? '-'} />
             <DetailRow label="Upload Date" value={video.uploadDate} />
             <DetailRow label="Publish Date" value={video.publishDate ?? 'Not published'} />
+            <DetailRow label="Cloudinary Public ID" value={video.videoPublicId} />
 
-            <Stack direction="row" spacing={2} sx={{ mt: 2, color: 'text.secondary' }}>
+            <Stack direction="row" spacing={2} sx={{ mt: 2, color: 'text.secondary', flexWrap: 'wrap' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 <Visibility sx={{ fontSize: 18 }} />
                 <Typography variant="caption" fontWeight={600}>

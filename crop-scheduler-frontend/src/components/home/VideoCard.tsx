@@ -1,27 +1,36 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Image } from 'expo-image';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
+import { formatViews } from '@/utils/videos';
 import { PressScale } from './PressScale';
 import type { VideoItem } from './types';
 
 type VideoCardProps = {
   item: VideoItem;
-  index: number;
+  onPress?: () => void;
 };
 
-export const VideoCard = memo(function VideoCard({ item, index }: VideoCardProps) {
+export const VideoCard = memo(function VideoCard({ item, onPress }: VideoCardProps) {
   return (
-    <PressScale accessibilityRole="button" accessibilityLabel={item.title} style={styles.card}>
-      <View style={[styles.thumbnail, { backgroundColor: item.color }]}>
-        <View style={styles.sun} />
-        <View style={styles.hillBack} />
-        <View style={styles.hillFront} />
-        <View style={styles.plant}>
-          <View style={styles.leafLeft} />
-          <View style={styles.leafRight} />
-        </View>
+    <PressScale accessibilityRole="button" accessibilityLabel={item.title} onPress={onPress} style={styles.card}>
+      <View style={[styles.thumbnail, { backgroundColor: item.color }]}> 
+        {item.thumbnailUrl ? (
+          <Image source={item.thumbnailUrl} contentFit="cover" style={styles.thumbnailImage} />
+        ) : (
+          <>
+            <View style={styles.sun} />
+            <View style={styles.hillBack} />
+            <View style={styles.hillFront} />
+            <View style={styles.plant}>
+              <View style={styles.leafLeft} />
+              <View style={styles.leafRight} />
+            </View>
+          </>
+        )}
+        <View style={styles.overlay} />
         <View style={styles.playButton}>
           <MaterialCommunityIcons name="play-circle" size={38} color="#FFFFFF" />
         </View>
@@ -30,11 +39,11 @@ export const VideoCard = memo(function VideoCard({ item, index }: VideoCardProps
         </View>
       </View>
       <View style={styles.videoMeta}>
-        <Text style={styles.category}>{index === 0 ? 'Pest scouting' : index === 1 ? 'Disease care' : 'Nutrition'}</Text>
+        <Text style={styles.category}>{item.category}</Text>
         <Text style={styles.title}>{item.title}</Text>
         <View style={styles.metaRow}>
           <MaterialCommunityIcons name="chart-line" size={14} color={colors.muted} />
-          <Text style={styles.views}>{index + 2}.{index + 4}k views</Text>
+          <Text style={styles.views}>{formatViews(item.views)}</Text>
         </View>
       </View>
     </PressScale>
@@ -64,6 +73,14 @@ const styles = StyleSheet.create({
     height: 92,
     overflow: 'hidden',
     width: 118,
+  },
+  thumbnailImage: {
+    height: '100%',
+    width: '100%',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(14, 30, 18, 0.14)',
   },
   sun: {
     backgroundColor: '#FFD166',
@@ -172,3 +189,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
 });
+

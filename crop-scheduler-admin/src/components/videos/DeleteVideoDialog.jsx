@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog.jsx'
 
-function DeleteVideoDialog({ open, video, onClose, onConfirm }) {
+function DeleteVideoDialog({ open, video, loading = false, onClose, onConfirm }) {
   return (
     <ConfirmationDialog
       open={open}
@@ -10,9 +10,10 @@ function DeleteVideoDialog({ open, video, onClose, onConfirm }) {
           ? `Are you sure you want to delete "${video.title}"? This action cannot be undone.`
           : 'Are you sure you want to delete this video?'
       }
-      confirmText="Delete"
+      confirmText={loading ? 'Deleting...' : 'Delete'}
       cancelText="Cancel"
       confirmColor="error"
+      loading={loading}
       onClose={onClose}
       onConfirm={onConfirm}
     />

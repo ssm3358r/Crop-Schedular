@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
 import { useWeather } from '@/hooks/useWeather';
 import type { WeatherData } from '@/types/weather';
@@ -29,12 +30,13 @@ import { HomeHeader } from './HomeHeader';
 import { ProductCard } from './ProductCard';
 import { PressScale } from './PressScale';
 import { SectionTitle } from './SectionTitle';
-import type { FeatureItem, HomeIconName, NavItem, ProductItem } from './types';
+import { VideoCard } from './VideoCard';
+import type { FeatureItem, HomeIconName, NavItem, ProductItem, VideoItem } from './types';
 
 type HomeDashboardProps = {
   features: FeatureItem[];
   advisories: unknown[];
-  videos: unknown[];
+  videos: VideoItem[];
   products: ProductItem[];
   navItems: NavItem[];
 };
@@ -54,10 +56,16 @@ const recentActivity = [
 
 export const HomeDashboard = memo(function HomeDashboard({
   features,
+  videos,
   products,
   navItems,
 }: HomeDashboardProps) {
+  const { session } = useAuth();
   const { width } = useWindowDimensions();
+  const farmerName =
+    session?.user.farmer_profile?.name?.trim() ||
+    [session?.user.first_name, session?.user.last_name].filter(Boolean).join(' ').trim() ||
+    'Farmer';
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(18);
   const featureCardWidth = Math.min(Math.max(width * 0.84, 272), 520);
@@ -93,6 +101,10 @@ const goToNutrition = useCallback(() => {
   router.push('/NutritionStagesScreen' as never);
 }, []);
 
+const goToLearningCenter = useCallback(() => {
+  router.push('/learning-center');
+}, []);
+
 const renderProduct = useCallback(
   ({ item }: { item: ProductItem }) => (
     <ProductCard item={item} onPress={goToProducts} />
@@ -107,14 +119,22 @@ const renderProduct = useCallback(
           onPress={
             item.title === 'Crop Advisory'
               ? goToSelectCrop
-              : item.title === 'Product Catalog'
-                ? goToProducts
-                : undefined
+
+             : item.title === 'Product Catalog'
+    ? goToProducts
+    : item.title === 'Learning Center'
+      ? goToLearningCenter
+      : undefined
           }
         />
       </View>
     ),
-    [featureCardWidth, goToProducts, goToSelectCrop]
+[
+  featureCardWidth,
+  goToProducts,
+  goToLearningCenter,
+  goToSelectCrop,
+]
   );
 
   return (
@@ -132,7 +152,7 @@ const renderProduct = useCallback(
         }
         style={styles.screen}>
         <AnimatedView style={animatedStyle}>
-          <HomeHeader farmerName="Mohit" />
+          <HomeHeader farmerName={farmerName} />
 
           <WeatherCard weather={weather} loading={loading} errorMessage={error?.message} />
 
@@ -167,7 +187,27 @@ onPress={
             decelerationRate="fast"
           />
 
-          <SectionTitle title="Product Catalog" action="View all" onActionPress={goToProducts} />
+<SectionTitle
+  title="Learning Center"
+  action="View all"
+  onActionPress={goToLearningCenter}
+/>
+
+<View style={styles.videoList}>
+  {videos.slice(0, 3).map((video) => (
+    <VideoCard
+      key={video.id}
+      item={video}
+      onPress={() => router.push(`/video-player?id=${video.id}`)}
+    />
+  ))}
+</View>
+
+<SectionTitle
+  title="Product Catalog"
+  action="View all"
+  onActionPress={goToProducts}
+/>
           <FlatList
             data={products}
             horizontal
@@ -231,15 +271,19 @@ function WeatherCard({
             <MaterialCommunityIcons name={weather.icon} size={34} color={colors.primary} />
           )}
         </View>
-        <View style={styles.weatherCopy}>
-          <Text style={styles.weatherTemp}>{loading ? '--' : weather.temperature}</Text>
-          <Text style={styles.weatherPlace} numberOfLines={1}>
-            {weather.city}
-          </Text>
-          <Text style={styles.weatherStatus} numberOfLines={1}>
-            {statusText}
-          </Text>
-        </View>
+<View style={styles.weatherCopy}>
+  <Text style={styles.weatherTemp}>
+    {loading ? '--' : weather.temperature}
+  </Text>
+
+  <Text style={styles.weatherPlace} numberOfLines={1}>
+    {weather.city}
+  </Text>
+
+  <Text style={styles.weatherStatus} numberOfLines={1}>
+    {statusText}
+  </Text>
+</View>
       </View>
       <View style={styles.weatherStats}>
         <WeatherStat icon="water-percent" label="Humidity" value={weather.humidity} loading={loading} />
@@ -443,6 +487,9 @@ const styles = StyleSheet.create({
   },
   featureCardWrap: {
     flexShrink: 0,
+  },
+  videoList: {
+    gap: 14,
   },
   horizontalList: {
     gap: 14,

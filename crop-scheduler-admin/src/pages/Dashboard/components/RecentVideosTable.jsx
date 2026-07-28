@@ -6,59 +6,47 @@ import {
   VisibilityOutlined,
 } from '@mui/icons-material'
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material'
-import { toast } from 'react-toastify'
+import { useNavigate } from 'react-router-dom'
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog.jsx'
 import DataTable from '@/components/ui/DataTable.jsx'
 import StatusChip from '@/components/ui/StatusChip.jsx'
+import { formatViews } from '@/api/videos.js'
 
-function VideoThumbnail({ color, title }) {
+function VideoThumbnail({ video }) {
   return (
     <Box
       role="img"
-      aria-label={`${title} thumbnail`}
+      aria-label={`${video.title} thumbnail`}
       sx={{
         width: { xs: 56, sm: 72 },
         height: { xs: 40, sm: 48 },
         borderRadius: 1.5,
-        bgcolor: color,
+        bgcolor: video.thumbnailColor,
+        overflow: 'hidden',
         display: 'grid',
         placeItems: 'center',
         color: 'primary.main',
         flexShrink: 0,
-        transition: (theme) => theme.transitions.create('transform'),
-        '&:hover': {
-          transform: 'scale(1.04)',
-        },
       }}
     >
-      <VideoLibrary fontSize="small" />
+      {video.thumbnailUrl ? (
+        <Box component="img" src={video.thumbnailUrl} alt={`${video.title} thumbnail`} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      ) : (
+        <VideoLibrary fontSize="small" />
+      )}
     </Box>
   )
 }
 
-function RecentVideosTable({ videos, minWidth = 680 }) {
+function RecentVideosTable({ videos, minWidth = 680, loading = false }) {
+  const navigate = useNavigate()
   const [deleteTarget, setDeleteTarget] = useState(null)
-
-  const handleView = (video) => {
-    toast.info(`"${video.title}" preview will be available in a later phase.`)
-  }
-
-  const handleEdit = (video) => {
-    toast.info(`Editing "${video.title}" will be available in a later phase.`)
-  }
-
-  const handleDeleteConfirm = () => {
-    if (deleteTarget) {
-      toast.success(`"${deleteTarget.title}" removed from the list (demo only).`)
-      setDeleteTarget(null)
-    }
-  }
 
   const columns = [
     {
       id: 'thumbnail',
       label: 'Thumbnail',
-      render: (row) => <VideoThumbnail color={row.thumbnailColor} title={row.title} />,
+      render: (row) => <VideoThumbnail video={row} />,
     },
     {
       id: 'title',
@@ -78,7 +66,7 @@ function RecentVideosTable({ videos, minWidth = 680 }) {
             {row.title}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>
-            {row.duration ?? '—'}
+            {row.duration ?? '-'}
           </Typography>
         </Box>
       ),
@@ -99,7 +87,7 @@ function RecentVideosTable({ videos, minWidth = 680 }) {
       hideBelow: 'sm',
       render: (row) => (
         <Typography variant="body2" fontWeight={600}>
-          {row.views}
+          {formatViews(row.views)}
         </Typography>
       ),
     },
@@ -114,22 +102,17 @@ function RecentVideosTable({ videos, minWidth = 680 }) {
       render: (row) => (
         <Stack direction="row" spacing={0.25}>
           <Tooltip title="View">
-            <IconButton size="small" aria-label={`View ${row.title}`} onClick={() => handleView(row)}>
+            <IconButton size="small" aria-label={`View ${row.title}`} onClick={() => navigate(`/videos/${row.id}`)}>
               <VisibilityOutlined fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip title="Edit">
-            <IconButton size="small" aria-label={`Edit ${row.title}`} onClick={() => handleEdit(row)}>
+            <IconButton size="small" aria-label={`Edit ${row.title}`} onClick={() => navigate(`/videos/edit/${row.id}`)}>
               <EditOutlined fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip title="Delete">
-            <IconButton
-              size="small"
-              aria-label={`Delete ${row.title}`}
-              color="error"
-              onClick={() => setDeleteTarget(row)}
-            >
+            <IconButton size="small" aria-label={`Delete ${row.title}`} color="error" onClick={() => setDeleteTarget(row)}>
               <DeleteOutline fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -143,6 +126,7 @@ function RecentVideosTable({ videos, minWidth = 680 }) {
       <DataTable
         columns={columns}
         rows={videos}
+        loading={loading}
         minWidth={minWidth}
         emptyTitle="No recent videos"
         emptyDescription="Uploaded videos will appear here once content is added."
@@ -150,16 +134,15 @@ function RecentVideosTable({ videos, minWidth = 680 }) {
 
       <ConfirmationDialog
         open={Boolean(deleteTarget)}
-        title="Delete video?"
+        title="Manage from video library"
         description={
           deleteTarget
-            ? `Are you sure you want to remove "${deleteTarget.title}"? This is a demo action only.`
+            ? `Open the full video library to delete "${deleteTarget.title}".`
             : ''
         }
-        confirmText="Delete"
-        confirmColor="error"
+        confirmText="Open Videos"
         onClose={() => setDeleteTarget(null)}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() => navigate('/videos')}
       />
     </>
   )

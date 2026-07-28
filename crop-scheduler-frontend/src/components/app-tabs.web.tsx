@@ -15,10 +15,15 @@ export default function AppTabs() {
       <Stack.Screen name="pest-list" />
       <Stack.Screen name="disease-list" />
       <Stack.Screen name="nutrition-advisory" />
+
       <Stack.Screen name="NutritionStagesScreen" />
       <Stack.Screen name="NutritionDetailScreen" />
+
       <Stack.Screen name="ProductListScreen" />
       <Stack.Screen name="ProductDetailScreen" />
+
+      <Stack.Screen name="learning-center" />
+      <Stack.Screen name="video-player" />
     </Stack>
   );
 }

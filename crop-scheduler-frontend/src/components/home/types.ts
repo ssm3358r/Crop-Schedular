@@ -19,9 +19,18 @@ export type AdvisoryItem = {
 };
 
 export type VideoItem = {
+  id: number;
   title: string;
+  description: string;
+  category: string;
   duration: string;
   color: string;
+  views: number;
+  thumbnailUrl: string | null;
+  videoUrl: string;
+  language: string;
+  relatedCrop: string;
+  uploadedAt: string;
 };
 
 export type ProductItem = {
