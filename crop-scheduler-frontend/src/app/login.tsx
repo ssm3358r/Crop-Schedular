@@ -82,7 +82,7 @@ export default function LoginScreen() {
         style={styles.keyboard}>
         <View style={styles.header}>
           <AuthLogo size={116} />
-          <Text style={styles.title}>Welcome back</Text>
+          <Text style={styles.title}>Farm Prosperity Solution</Text>
           <Text style={styles.subtitle}>Sign in to continue</Text>
         </View>
 
@@ -127,11 +127,7 @@ export default function LoginScreen() {
           <Text style={styles.altLink}>Create one</Text>
         </Pressable>
 
-        <Pressable style={styles.guestButton} onPress={() => router.replace(homeRoute)}>
-          <Text style={styles.guestText}>Continue without login</Text>
-        </Pressable>
-
-        <Text style={styles.version}>Farm Prosperity Solutions | v2.0</Text>
+        <Text style={styles.version}>Farm Prosperity Solution | v2.0</Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -266,18 +262,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 16,
     fontWeight: '900',
-    letterSpacing: 0,
-  },
-  guestButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    minHeight: 36,
-  },
-  guestText: {
-    color: colors.primary,
-    fontSize: 15,
-    fontWeight: '800',
     letterSpacing: 0,
   },
   version: {

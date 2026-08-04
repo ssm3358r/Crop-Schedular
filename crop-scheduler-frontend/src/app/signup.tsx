@@ -186,7 +186,7 @@ export default function SignupScreen() {
           showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <AuthLogo size={86} />
-            <Text style={styles.title}>Create Account</Text>
+            <Text style={styles.title}>Farm Prosperity Solution</Text>
             <Text style={styles.subtitle}>Create your farmer account</Text>
           </View>
 
@@ -220,10 +220,6 @@ export default function SignupScreen() {
           <Pressable style={styles.altRow} onPress={() => router.push(loginRoute)}>
             <Text style={styles.altText}>Already have an account? </Text>
             <Text style={styles.altLink}>Sign In</Text>
-          </Pressable>
-
-          <Pressable style={styles.guestButton} onPress={() => router.replace(homeRoute)}>
-            <Text style={styles.guestText}>Continue without login</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -399,18 +395,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 16,
     fontWeight: '900',
-    letterSpacing: 0,
-  },
-  guestButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    minHeight: 34,
-  },
-  guestText: {
-    color: colors.primary,
-    fontSize: 15,
-    fontWeight: '800',
     letterSpacing: 0,
   },
 });

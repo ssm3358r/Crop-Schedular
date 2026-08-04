@@ -14,7 +14,7 @@ export default function WelcomeScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.hero}>
         <AuthLogo size={118} />
-        <Text style={styles.title}>Farm Prosperity Solutions</Text>
+        <Text style={styles.title}>Farm Prosperity Solution</Text>
         <Text style={styles.subtitle}>Smart farming solutions</Text>
         <View style={styles.rule} />
         <Text style={styles.tagline}>Grow smart. Harvest more.</Text>
@@ -27,10 +27,7 @@ export default function WelcomeScreen() {
         <Pressable style={styles.secondaryButton} onPress={() => router.push(loginRoute)}>
           <Text style={styles.secondaryText}>I already have an account</Text>
         </Pressable>
-        <Pressable style={styles.skipButton} onPress={() => router.replace(homeRoute)}>
-          <Text style={styles.skipText}>Continue without login</Text>
-        </Pressable>
-        <Text style={styles.version}>Farm Prosperity Solutions · v2.0</Text>
+        <Text style={styles.version}>Farm Prosperity Solution · v2.0</Text>
       </View>
     </SafeAreaView>
   );

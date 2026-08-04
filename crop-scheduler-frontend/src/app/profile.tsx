@@ -1,7 +1,19 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -82,7 +94,7 @@ function SettingRow({
 }
 
 export default function ProfileScreen() {
-  const { session, logout } = useAuth();
+  const { session, logout, updateUser } = useAuth();
   const user = session?.user as AccountUser | undefined;
   const farmer = user?.farmer_profile;
   const fullName = farmer?.name?.trim() || [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Farmer';
@@ -90,6 +102,53 @@ export default function ProfileScreen() {
   const crop = farmer?.crop_name?.trim() || 'Choose your main crop';
   const landArea = farmer?.land_area ? `${farmer.land_area} acres` : 'Add land area';
   const location = [farmer?.village, farmer?.district, farmer?.state].filter(Boolean).join(', ') || 'Add your farm location';
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(fullName);
+  const [editPhone, setEditPhone] = useState(farmer?.phone || user?.username || '');
+  const [editState, setEditState] = useState(farmer?.state || '');
+  const [editDistrict, setEditDistrict] = useState(farmer?.district || '');
+  const [editVillage, setEditVillage] = useState(farmer?.village || '');
+  const [editLandArea, setEditLandArea] = useState(farmer?.land_area || '');
+  const [editCrop, setEditCrop] = useState(farmer?.crop_name || '');
+  const [isSaving, setIsSaving] = useState(false);
+
+  function openEditModal() {
+    setEditName(fullName);
+    setEditPhone(farmer?.phone || user?.username || '');
+    setEditState(farmer?.state || '');
+    setEditDistrict(farmer?.district || '');
+    setEditVillage(farmer?.village || '');
+    setEditLandArea(farmer?.land_area || '');
+    setEditCrop(farmer?.crop_name || '');
+    setIsEditing(true);
+  }
+
+  async function handleSaveProfile() {
+    if (!editName.trim()) {
+      Alert.alert('Required Field', 'Please enter your full name.');
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      await updateUser({
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        state: editState.trim(),
+        district: editDistrict.trim(),
+        village: editVillage.trim(),
+        land_area: editLandArea.trim() || null,
+        crop_name: editCrop.trim(),
+      });
+      setIsEditing(false);
+      Alert.alert('Success', 'Your personal details have been updated successfully.');
+    } catch {
+      Alert.alert('Error', 'Could not save profile changes. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   function showPendingAction(title: string) {
     Alert.alert(title, 'This feature will be available soon.');
@@ -117,7 +176,7 @@ export default function ProfileScreen() {
             <MaterialCommunityIcons name="arrow-left" size={23} color={colors.text} />
           </Pressable>
           <Text style={styles.topTitle}>My Profile</Text>
-          <Pressable accessibilityLabel="Edit profile" hitSlop={10} onPress={() => showPendingAction('Edit Profile')} style={styles.editButton}>
+          <Pressable accessibilityLabel="Edit profile" hitSlop={10} onPress={openEditModal} style={styles.editButton}>
             <MaterialCommunityIcons name="pencil-outline" size={20} color={colors.primary} />
           </Pressable>
         </View>
@@ -157,7 +216,7 @@ export default function ProfileScreen() {
 
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Personal details</Text>
-          <Pressable onPress={() => showPendingAction('Edit Profile')}><Text style={styles.editText}>Edit</Text></Pressable>
+          <Pressable onPress={openEditModal}><Text style={styles.editText}>Edit</Text></Pressable>
         </View>
         <View style={styles.panel}>
           <DetailRow icon="phone-outline" label="Phone number" value={phone} />
@@ -182,6 +241,51 @@ export default function ProfileScreen() {
         </Pressable>
         <Text style={styles.versionText}>Farm Prosperity Solutions · v{Constants.expoConfig?.version || '1.0.0'}</Text>
       </ScrollView>
+
+      <Modal animationType="slide" transparent visible={isEditing} onRequestClose={() => setIsEditing(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Edit Personal Details</Text>
+              <Pressable onPress={() => setIsEditing(false)} hitSlop={10}>
+                <MaterialCommunityIcons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+
+            <ScrollView style={styles.modalForm} showsVerticalScrollIndicator={false}>
+              <Text style={styles.inputLabel}>Full Name</Text>
+              <TextInput style={styles.modalInput} value={editName} onChangeText={setEditName} placeholder="Enter your full name" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>Phone Number</Text>
+              <TextInput style={styles.modalInput} value={editPhone} onChangeText={setEditPhone} keyboardType="phone-pad" placeholder="Enter phone number" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>State</Text>
+              <TextInput style={styles.modalInput} value={editState} onChangeText={setEditState} placeholder="e.g. Telangana" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>District</Text>
+              <TextInput style={styles.modalInput} value={editDistrict} onChangeText={setEditDistrict} placeholder="e.g. Warangal" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>Village</Text>
+              <TextInput style={styles.modalInput} value={editVillage} onChangeText={setEditVillage} placeholder="Enter village name" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>Land Area (acres)</Text>
+              <TextInput style={styles.modalInput} value={editLandArea} onChangeText={setEditLandArea} keyboardType="numeric" placeholder="e.g. 2.5" placeholderTextColor="#999" />
+
+              <Text style={styles.inputLabel}>Primary Crop</Text>
+              <TextInput style={styles.modalInput} value={editCrop} onChangeText={setEditCrop} placeholder="e.g. Cotton / Chilli" placeholderTextColor="#999" />
+            </ScrollView>
+
+            <View style={styles.modalActions}>
+              <Pressable style={styles.cancelModalButton} onPress={() => setIsEditing(false)}>
+                <Text style={styles.cancelModalText}>Cancel</Text>
+              </Pressable>
+              <Pressable style={[styles.saveModalButton, isSaving && styles.pressed]} onPress={handleSaveProfile} disabled={isSaving}>
+                <Text style={styles.saveModalText}>{isSaving ? 'Saving...' : 'Save Changes'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -232,4 +336,16 @@ const styles = StyleSheet.create({
   logoutText: { color: colors.danger, fontSize: 16, fontWeight: '900' },
   versionText: { color: colors.muted, fontSize: 11, fontWeight: '700', marginTop: 18, textAlign: 'center' },
   pressed: { opacity: 0.72 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalContainer: { backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', padding: 22 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  modalTitle: { color: colors.text, fontSize: 20, fontWeight: '900' },
+  modalForm: { marginBottom: 16 },
+  inputLabel: { color: colors.text, fontSize: 14, fontWeight: '700', marginTop: 12, marginBottom: 6 },
+  modalInput: { backgroundColor: colors.background, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: colors.text },
+  modalActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
+  cancelModalButton: { flex: 1, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.line, alignItems: 'center' },
+  cancelModalText: { color: colors.text, fontWeight: '800', fontSize: 15 },
+  saveModalButton: { flex: 1, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center' },
+  saveModalText: { color: '#FFFFFF', fontWeight: '900', fontSize: 15 },
 });
