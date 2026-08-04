@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Package } from 'lucide-react-native';
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import { PressScale } from './PressScale';
@@ -8,22 +9,44 @@ import type { ProductItem } from './types';
 
 type ProductCardProps = {
   item: ProductItem;
+  onPress?: () => void;
 };
 
-export const ProductCard = memo(function ProductCard({ item }: ProductCardProps) {
+const hasValidImage = (image?: any) => {
+  if (!image) {
+    return false;
+  }
+  if (typeof image === "number" || (typeof image === "object" && image !== null)) {
+    return true;
+  }
+  if (typeof image === "string") {
+    const trimmed = image.trim();
+    return trimmed.length > 0 && /^(https?:\/\/|data:image\/)/i.test(trimmed);
+  }
+  return false;
+};
+
+export const ProductCard = memo(function ProductCard({ item, onPress }: ProductCardProps) {
+  const showImage = hasValidImage(item.image);
+  const productDetails = item.activeIngredient || item.description;
+
+  const imageSource = typeof item.image === "string" ? { uri: item.image } : item.image;
+
   return (
-    <PressScale accessibilityRole="button" accessibilityLabel={item.name} style={styles.card}>
-      <View style={[styles.productImage, { backgroundColor: item.color }]}>
-        <View style={styles.bottle}>
-          <View style={styles.bottleCap} />
-          <View style={styles.bottleLabel}>
-            <MaterialCommunityIcons name={item.icon} size={20} color={colors.primary} />
+    <PressScale accessibilityRole="button" accessibilityLabel={item.name} onPress={onPress} style={styles.card}>
+      <View style={[styles.productImage, { backgroundColor: item.color }]}> 
+        {showImage ? (
+          <Image source={imageSource} style={styles.image} resizeMode="cover" />
+        ) : (
+          <View style={styles.placeholder}>
+            <Package size={52} color="#2E7D32" />
+            <Text style={styles.placeholderText}>No Image Available</Text>
           </View>
-        </View>
+        )}
       </View>
       <Text style={styles.category}>{item.category}</Text>
       <Text style={styles.name}>{item.name}</Text>
-      <Text style={styles.description}>{item.description}</Text>
+      <Text style={styles.description}>{productDetails}</Text>
       <View style={styles.detailsButton}>
         <Text style={styles.detailsText}>View Details</Text>
         <MaterialCommunityIcons name="arrow-right" size={16} color="#FFFFFF" />
@@ -50,41 +73,27 @@ const styles = StyleSheet.create({
   productImage: {
     alignItems: 'center',
     borderRadius: 20,
-    height: 112,
+    height: 180,
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  bottle: {
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#DDE9DF',
-    borderRadius: 16,
-    borderWidth: 1,
-    height: 72,
-    justifyContent: 'flex-end',
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    width: 48,
+  image: {
+    height: '100%',
+    width: '100%',
   },
-  bottleCap: {
-    backgroundColor: colors.primary,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    height: 11,
-    position: 'absolute',
-    top: -8,
-    width: 24,
-  },
-  bottleLabel: {
+  placeholder: {
     alignItems: 'center',
-    backgroundColor: '#EEF7EF',
-    borderRadius: 12,
-    height: 34,
+    backgroundColor: '#F5FAF4',
+    borderRadius: 20,
+    height: 180,
     justifyContent: 'center',
-    marginBottom: 12,
-    width: 34,
+    width: '100%',
+  },
+  placeholderText: {
+    color: '#6B7280',
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 10,
   },
   category: {
     color: colors.primary,

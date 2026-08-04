@@ -96,6 +96,7 @@ function PasswordField({
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputWithAction}>
         <TextInput
+          autoCapitalize="none"
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#878B83"

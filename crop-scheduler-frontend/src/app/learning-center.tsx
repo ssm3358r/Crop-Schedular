@@ -41,6 +41,13 @@ export default function LearningCenterScreen() {
         if (isMounted) {
           setVideos(nextVideos);
         }
+      } catch {
+        // The learning center is optional content. Keep the screen usable when
+        // the API is temporarily unreachable instead of surfacing an unhandled
+        // Axios rejection in React Native's error overlay.
+        if (isMounted) {
+          setVideos([]);
+        }
       } finally {
         if (isMounted) {
           setLoading(false);

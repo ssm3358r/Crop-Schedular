@@ -12,8 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/components/auth/AuthProvider';
 import { AuthLogo } from '@/components/AuthLogo';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { colors } from '@/constants/colors';
 
 const signupRoute = '/signup' as never;
@@ -90,6 +90,7 @@ export default function LoginScreen() {
           <Text style={styles.label}>Phone Number</Text>
           <TextInput
             autoCapitalize="none"
+            autoComplete="tel"
             keyboardType="phone-pad"
             onChangeText={setPhone}
             placeholder="Enter your phone number"
@@ -101,6 +102,7 @@ export default function LoginScreen() {
           <Text style={styles.label}>Password</Text>
           <View style={styles.inputWithAction}>
             <TextInput
+              autoCapitalize="none"
               onChangeText={setPassword}
               placeholder="Enter your password"
               placeholderTextColor="#878B83"

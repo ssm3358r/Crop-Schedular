@@ -39,6 +39,8 @@ export type ProductItem = {
   description: string;
   color: string;
   icon: HomeIconName;
+  activeIngredient?: string;
+  image?: any;
 };
 
 export type NavItem = {

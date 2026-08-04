@@ -6,6 +6,7 @@ Thumbs.db
 *.swp
 *.swo
 
+
 # Python / Django
 __pycache__/
 *.py[cod]

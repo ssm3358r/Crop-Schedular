@@ -3,8 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as WebBrowser from 'expo-web-browser';
 import { Image } from 'expo-image';
+import { VideoView, useVideoPlayer } from 'expo-video';
 
 import { colors } from '@/constants/colors';
 import type { FrontendVideo } from '@/types/video';
@@ -14,6 +14,7 @@ export default function VideoPlayerScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [video, setVideo] = useState<FrontendVideo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -26,6 +27,7 @@ export default function VideoPlayerScreen() {
 
       try {
         setLoading(true);
+        setIsPlaying(false);
         const nextVideo = await fetchVideoById(id);
         if (isMounted) {
           setVideo(nextVideo);
@@ -44,16 +46,13 @@ export default function VideoPlayerScreen() {
     };
   }, [id]);
 
-  const playVideo = async () => {
+  const playVideo = () => {
     if (!video?.videoUrl) {
       Alert.alert('Video unavailable', 'This video does not have a playable URL yet.');
       return;
     }
 
-    await WebBrowser.openBrowserAsync(video.videoUrl, {
-      presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
-      showTitle: true,
-    });
+    setIsPlaying(true);
   };
 
   return (
@@ -78,16 +77,22 @@ export default function VideoPlayerScreen() {
           <>
             <View style={styles.heroCard}>
               <View style={[styles.heroThumb, { backgroundColor: video.color }]}> 
-                {video.thumbnailUrl ? (
+                {isPlaying ? (
+                  <InAppVideoPlayer source={video.videoUrl} />
+                ) : video.thumbnailUrl ? (
                   <Image source={video.thumbnailUrl} contentFit="cover" style={styles.heroImage} />
                 ) : null}
-                <View style={styles.heroOverlay} />
-                <Pressable style={styles.playFab} onPress={playVideo}>
-                  <MaterialCommunityIcons name="play" size={28} color="#FFFFFF" />
-                </Pressable>
-                <View style={styles.durationPill}>
-                  <Text style={styles.durationText}>{video.duration}</Text>
-                </View>
+                {!isPlaying ? (
+                  <>
+                    <View style={styles.heroOverlay} />
+                    <Pressable style={styles.playFab} onPress={playVideo}>
+                      <MaterialCommunityIcons name="play" size={28} color="#FFFFFF" />
+                    </Pressable>
+                    <View style={styles.durationPill}>
+                      <Text style={styles.durationText}>{video.duration}</Text>
+                    </View>
+                  </>
+                ) : null}
               </View>
 
               <View style={styles.copyBlock}>
@@ -121,6 +126,15 @@ export default function VideoPlayerScreen() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function InAppVideoPlayer({ source }: { source: string }) {
+  const player = useVideoPlayer(source, (currentPlayer) => {
+    currentPlayer.loop = false;
+    currentPlayer.play();
+  });
+
+  return <VideoView player={player} style={styles.videoPlayer} nativeControls contentFit="contain" />;
 }
 
 const styles = StyleSheet.create({
@@ -193,6 +207,10 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   heroImage: {
+    height: '100%',
+    width: '100%',
+  },
+  videoPlayer: {
     height: '100%',
     width: '100%',
   },
