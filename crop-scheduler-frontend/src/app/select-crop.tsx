@@ -225,13 +225,8 @@ export default function SelectCropScreen() {
             style={[styles.navItem, item.active && styles.navItemActive]}
 
             onPress={() => {
-
-              if (item.label === 'Home') {
-
-                router.push('/');
-
-              }
-
+              const routes = { Home: '/home', Advisory: '/select-crop', Videos: '/learning-center', Products: '/ProductListScreen', Profile: '/profile' } as const;
+              router.push(routes[item.label as keyof typeof routes]);
             }}>
 
             <AppIcon name={item.icon} size={20} color={item.active ? '#FFFFFF' : colors.inactive} />

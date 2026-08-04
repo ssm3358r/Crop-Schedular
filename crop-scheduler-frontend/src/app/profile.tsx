@@ -1,188 +1,105 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import type { SymbolViewProps } from 'expo-symbols';
-import type { ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import { colors } from '@/constants/colors';
 import type { AuthUser } from '@/types/auth';
 
-const lightPalette = {
-  primary: '#184D2F',
-  secondary: '#2E7D32',
-  accent: '#8BC34A',
-  background: '#F7F8F3',
-  card: '#FFFFFF',
-  border: '#E5E7EB',
-  text: '#1F2937',
-  muted: '#6B7280',
-  softGreen: '#EAF5E8',
-  red: '#DC2626',
-  redSoft: '#FEF2F2',
-  shadow: '#184D2F',
-};
-
-const darkPalette = {
-  ...lightPalette,
-  background: '#101A14',
-  card: '#17231B',
-  border: '#2C3A31',
-  text: '#F3F4F6',
-  muted: '#B7C0B8',
-  softGreen: '#203829',
-  redSoft: '#331D1D',
-  shadow: '#000000',
-};
-
-const icons = {
-  arrow: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
-  back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
-  edit: { ios: 'pencil', android: 'edit', web: 'edit' },
-  globe: { ios: 'globe', android: 'language', web: 'language' },
-  lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
-  logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
-  offline: { ios: 'arrow.down.circle.fill', android: 'download', web: 'download' },
-  shield: { ios: 'shield.checkered', android: 'verified_user', web: 'verified_user' },
-  sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
-  user: { ios: 'person.crop.circle.fill', android: 'account_circle', web: 'account_circle' },
-  verified: { ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' },
-} satisfies Record<string, SymbolViewProps['name']>;
-
-type Palette = typeof lightPalette;
 type AccountUser = AuthUser & {
   date_joined?: string | null;
-  last_login?: string | null;
 };
 
-type InfoRow = {
-  label: string;
-  value?: string | number | null;
-  showWhenEmpty?: boolean;
-};
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-function AppIcon({
-  name,
-  size = 21,
-  color,
-}: {
-  name: SymbolViewProps['name'];
-  size?: number;
-  color: string;
-}) {
-  return <SymbolView name={name} size={size} tintColor={color} type="hierarchical" />;
+function getInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'FP'
+  );
 }
 
-function formatDate(value?: string | null) {
+function formatJoinedDate(value?: string | null) {
   if (!value) {
-    return null;
+    return 'New member';
   }
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return null;
+    return 'New member';
   }
 
-  return new Intl.DateTimeFormat('en-IN', {
-    day: '2-digit',
-    month: 'long',
+  return `Member since ${new Intl.DateTimeFormat('en-IN', {
+    month: 'short',
     year: 'numeric',
-  }).format(date);
+  }).format(date)}`;
 }
 
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const initials = parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
-  return initials || 'FP';
-}
-
-function Card({
-  title,
-  children,
-  palette,
-}: {
-  title: string;
-  children: ReactNode;
-  palette: Palette;
-}) {
-  const styles = createStyles(palette);
-
+function DetailRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>{title}</Text>
-      <View style={styles.cardBody}>{children}</View>
+    <View style={styles.detailRow}>
+      <View style={styles.detailIcon}>
+        <MaterialCommunityIcons name={icon} size={19} color={colors.primary} />
+      </View>
+      <View style={styles.detailCopy}>
+        <Text style={styles.detailLabel}>{label}</Text>
+        <Text numberOfLines={2} style={styles.detailValue}>{value}</Text>
+      </View>
     </View>
   );
 }
 
-function DetailRows({ rows, palette }: { rows: InfoRow[]; palette: Palette }) {
-  const styles = createStyles(palette);
-  const visibleRows = rows.filter((row) => row.showWhenEmpty || String(row.value ?? '').trim().length > 0);
-
-  return (
-    <View>
-      {visibleRows.map((row, index) => (
-        <View key={row.label} style={[styles.infoRow, index === visibleRows.length - 1 && styles.infoRowLast]}>
-          <Text style={styles.infoLabel}>{row.label}</Text>
-          <Text numberOfLines={2} style={styles.infoValue}>
-            {row.value || 'Not Available'}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function ActionButton({
+function SettingRow({
   icon,
   label,
+  description,
   onPress,
-  palette,
 }: {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   label: string;
+  description: string;
   onPress: () => void;
-  palette: Palette;
 }) {
-  const styles = createStyles(palette);
-
   return (
-    <Pressable style={styles.actionButton} onPress={onPress}>
-      <View style={styles.actionIcon}>
-        <AppIcon name={icon} size={20} color={palette.primary} />
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.settingRow, pressed && styles.pressed]}>
+      <View style={styles.settingIcon}>
+        <MaterialCommunityIcons name={icon} size={21} color={colors.primary} />
       </View>
-      <Text style={styles.actionLabel}>{label}</Text>
-      <AppIcon name={icons.arrow} size={19} color={palette.muted} />
+      <View style={styles.settingCopy}>
+        <Text style={styles.settingLabel}>{label}</Text>
+        <Text style={styles.settingDescription}>{description}</Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={23} color={colors.muted} />
     </Pressable>
   );
 }
 
 export default function ProfileScreen() {
-  const scheme = useColorScheme();
-  const palette = scheme === 'dark' ? darkPalette : lightPalette;
-  const styles = createStyles(palette);
   const { session, logout } = useAuth();
   const user = session?.user as AccountUser | undefined;
-  const profile = user?.farmer_profile;
-
-  const fullName = profile?.name?.trim() || [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Farmer';
-  const phoneNumber = profile?.phone?.trim() || user?.username || 'Not Available';
-  const landArea = profile?.land_area ? `${profile.land_area} Acres` : null;
-  const primaryCrop = profile?.crop_name?.trim() || 'Not Selected';
-  const version = Constants.expoConfig?.version || '3.0';
-  const joinedDate = formatDate(user?.date_joined);
-  const lastLogin = formatDate(user?.last_login) || (session ? 'Today' : null);
+  const farmer = user?.farmer_profile;
+  const fullName = farmer?.name?.trim() || [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Farmer';
+  const phone = farmer?.phone?.trim() || user?.username || 'Phone number not added';
+  const crop = farmer?.crop_name?.trim() || 'Choose your main crop';
+  const landArea = farmer?.land_area ? `${farmer.land_area} acres` : 'Add land area';
+  const location = [farmer?.village, farmer?.district, farmer?.state].filter(Boolean).join(', ') || 'Add your farm location';
 
   function showPendingAction(title: string) {
-    Alert.alert(title, 'This option will be available soon.');
+    Alert.alert(title, 'This feature will be available soon.');
   }
 
   function confirmLogout() {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
+    Alert.alert('Log out?', 'You can sign in again anytime.', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Logout',
+        text: 'Log out',
         style: 'destructive',
         onPress: async () => {
           await logout();
@@ -195,313 +112,124 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Pressable style={styles.iconButton} onPress={() => router.back()}>
-            <AppIcon name={icons.back} size={22} color={palette.text} />
+        <View style={styles.topBar}>
+          <Pressable accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={styles.backButton}>
+            <MaterialCommunityIcons name="arrow-left" size={23} color={colors.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>My Profile</Text>
-          <Pressable style={styles.iconButton} onPress={() => showPendingAction('Edit Profile')}>
-            <AppIcon name={icons.edit} size={20} color={palette.primary} />
+          <Text style={styles.topTitle}>My Profile</Text>
+          <Pressable accessibilityLabel="Edit profile" hitSlop={10} onPress={() => showPendingAction('Edit Profile')} style={styles.editButton}>
+            <MaterialCommunityIcons name="pencil-outline" size={20} color={colors.primary} />
           </Pressable>
         </View>
 
-        <View style={styles.profileCard}>
+        <View style={styles.heroCard}>
+          <View style={styles.heroGlowOne} />
+          <View style={styles.heroGlowTwo} />
           <View style={styles.avatarRing}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{getInitials(fullName)}</Text>
             </View>
           </View>
-          <Text style={styles.name}>{fullName}</Text>
-          <View style={styles.phoneLine}>
-            <Text style={styles.phone}>{phoneNumber}</Text>
-            <AppIcon name={icons.verified} size={17} color={palette.secondary} />
+          <View style={styles.verifiedBadge}>
+            <MaterialCommunityIcons name="check-decagram" size={18} color={colors.accent} />
           </View>
-          <View style={styles.badge}>
-            <AppIcon name={icons.user} size={15} color={palette.primary} />
-            <Text style={styles.badgeText}>Farmer</Text>
+          <Text style={styles.name}>{fullName}</Text>
+          <Text style={styles.memberText}>{formatJoinedDate(user?.date_joined)}</Text>
+          <View style={styles.farmerBadge}>
+            <MaterialCommunityIcons name="sprout" size={15} color="#DFF3D4" />
+            <Text style={styles.farmerBadgeText}>FPS Farmer</Text>
           </View>
         </View>
 
-        <Card title="PERSONAL INFORMATION" palette={palette}>
-          <DetailRows
-            palette={palette}
-            rows={[
-              { label: 'Full Name', value: fullName, showWhenEmpty: true },
-              { label: 'Phone Number', value: phoneNumber, showWhenEmpty: true },
-              { label: 'State', value: profile?.state },
-              { label: 'District', value: profile?.district },
-              { label: 'Village', value: profile?.village },
-            ]}
-          />
-        </Card>
-
-        <Card title="FARM INFORMATION" palette={palette}>
-          <DetailRows
-            palette={palette}
-            rows={[
-              { label: 'Land Area', value: landArea },
-              { label: 'Primary Crop', value: primaryCrop, showWhenEmpty: true },
-              { label: 'Language', value: 'English', showWhenEmpty: true },
-            ]}
-          />
-        </Card>
-
-        <Card title="ACCOUNT" palette={palette}>
-          <DetailRows
-            palette={palette}
-            rows={[
-              { label: 'Username', value: user?.username || phoneNumber, showWhenEmpty: true },
-              { label: 'Joined', value: joinedDate },
-              { label: 'Last Login', value: lastLogin, showWhenEmpty: true },
-              { label: 'Offline Data', value: 'Available', showWhenEmpty: true },
-            ]}
-          />
-        </Card>
-
-        <Card title="QUICK ACTIONS" palette={palette}>
-          <View style={styles.actionList}>
-            <ActionButton icon={icons.edit} label="Edit Profile" palette={palette} onPress={() => showPendingAction('Edit Profile')} />
-            <ActionButton icon={icons.lock} label="Change Password" palette={palette} onPress={() => showPendingAction('Change Password')} />
-            <ActionButton icon={icons.globe} label="Change Language" palette={palette} onPress={() => showPendingAction('Change Language')} />
-            <ActionButton icon={icons.sync} label="Sync Offline Data" palette={palette} onPress={() => showPendingAction('Sync Offline Data')} />
+        <Text style={styles.sectionEyebrow}>FARM SNAPSHOT</Text>
+        <View style={styles.snapshotGrid}>
+          <View style={[styles.snapshotCard, styles.cropCard]}>
+            <View style={styles.snapshotIcon}><MaterialCommunityIcons name="sprout" size={21} color={colors.primary} /></View>
+            <Text style={styles.snapshotLabel}>PRIMARY CROP</Text>
+            <Text numberOfLines={1} style={styles.snapshotValue}>{crop}</Text>
           </View>
-        </Card>
+          <View style={[styles.snapshotCard, styles.landCard]}>
+            <View style={[styles.snapshotIcon, styles.landIcon]}><MaterialCommunityIcons name="map-marker-radius-outline" size={21} color="#BD6A00" /></View>
+            <Text style={styles.snapshotLabel}>LAND AREA</Text>
+            <Text numberOfLines={1} style={styles.snapshotValue}>{landArea}</Text>
+          </View>
+        </View>
 
-        <Card title="APP INFORMATION" palette={palette}>
-          <DetailRows
-            palette={palette}
-            rows={[
-              { label: 'Version', value: version, showWhenEmpty: true },
-              { label: 'Mode', value: 'Offline First', showWhenEmpty: true },
-              { label: 'Server', value: session ? 'Connected' : 'Guest Mode', showWhenEmpty: true },
-              { label: 'Privacy', value: 'View Policy', showWhenEmpty: true },
-            ]}
-          />
-        </Card>
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>Personal details</Text>
+          <Pressable onPress={() => showPendingAction('Edit Profile')}><Text style={styles.editText}>Edit</Text></Pressable>
+        </View>
+        <View style={styles.panel}>
+          <DetailRow icon="phone-outline" label="Phone number" value={phone} />
+          <View style={styles.divider} />
+          <DetailRow icon="map-marker-outline" label="Farm location" value={location} />
+        </View>
 
-        <Pressable style={styles.logoutButton} onPress={confirmLogout}>
-          <AppIcon name={icons.logout} size={22} color={palette.red} />
-          <Text style={styles.logoutText}>Logout</Text>
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>Preferences</Text>
+        </View>
+        <View style={styles.panel}>
+          <SettingRow icon="translate" label="Language" description="English" onPress={() => showPendingAction('Change Language')} />
+          <View style={styles.divider} />
+          <SettingRow icon="cloud-sync-outline" label="Sync farm data" description="Keep your data available offline" onPress={() => showPendingAction('Sync Offline Data')} />
+          <View style={styles.divider} />
+          <SettingRow icon="shield-check-outline" label="Privacy & security" description="Manage your account settings" onPress={() => showPendingAction('Privacy & Security')} />
+        </View>
+
+        <Pressable onPress={confirmLogout} style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}>
+          <MaterialCommunityIcons name="logout-variant" size={21} color={colors.danger} />
+          <Text style={styles.logoutText}>Log out</Text>
         </Pressable>
+        <Text style={styles.versionText}>Farm Prosperity Solutions · v{Constants.expoConfig?.version || '1.0.0'}</Text>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function createStyles(palette: Palette) {
-  const shadow = {
-    shadowColor: palette.shadow,
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: palette === lightPalette ? 0.08 : 0.24,
-    shadowRadius: 22,
-    elevation: 5,
-  };
-
-  return StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: palette.background,
-    },
-    content: {
-      paddingHorizontal: 20,
-      paddingTop: 10,
-      paddingBottom: 34,
-    },
-    header: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 20,
-    },
-    headerTitle: {
-      color: palette.text,
-      fontSize: 22,
-      fontWeight: '900',
-      letterSpacing: 0,
-    },
-    iconButton: {
-      alignItems: 'center',
-      backgroundColor: palette.card,
-      borderColor: palette.border,
-      borderRadius: 18,
-      borderWidth: 1,
-      height: 48,
-      justifyContent: 'center',
-      width: 48,
-      ...shadow,
-    },
-    profileCard: {
-      alignItems: 'center',
-      backgroundColor: palette.card,
-      borderColor: palette.border,
-      borderRadius: 24,
-      borderWidth: 1,
-      marginBottom: 18,
-      overflow: 'hidden',
-      paddingHorizontal: 20,
-      paddingVertical: 24,
-      ...shadow,
-    },
-    avatarRing: {
-      alignItems: 'center',
-      backgroundColor: palette.softGreen,
-      borderColor: `${palette.accent}66`,
-      borderRadius: 54,
-      borderWidth: 1,
-      height: 108,
-      justifyContent: 'center',
-      width: 108,
-    },
-    avatar: {
-      alignItems: 'center',
-      backgroundColor: palette.primary,
-      borderRadius: 45,
-      height: 90,
-      justifyContent: 'center',
-      width: 90,
-    },
-    avatarText: {
-      color: '#FFFFFF',
-      fontSize: 29,
-      fontWeight: '900',
-      letterSpacing: 0,
-    },
-    name: {
-      color: palette.text,
-      fontSize: 26,
-      fontWeight: '900',
-      letterSpacing: 0,
-      lineHeight: 32,
-      marginTop: 16,
-      textAlign: 'center',
-    },
-    phoneLine: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 7,
-      marginTop: 6,
-    },
-    phone: {
-      color: palette.muted,
-      fontSize: 15,
-      fontWeight: '700',
-      letterSpacing: 0,
-    },
-    badge: {
-      alignItems: 'center',
-      backgroundColor: palette.softGreen,
-      borderColor: `${palette.accent}77`,
-      borderRadius: 999,
-      borderWidth: 1,
-      flexDirection: 'row',
-      gap: 6,
-      marginTop: 14,
-      paddingHorizontal: 13,
-      paddingVertical: 7,
-    },
-    badgeText: {
-      color: palette.primary,
-      fontSize: 13,
-      fontWeight: '900',
-      letterSpacing: 0,
-    },
-    card: {
-      backgroundColor: palette.card,
-      borderColor: palette.border,
-      borderRadius: 22,
-      borderWidth: 1,
-      marginTop: 16,
-      padding: 18,
-      ...shadow,
-    },
-    cardTitle: {
-      color: palette.primary,
-      fontSize: 12,
-      fontWeight: '900',
-      letterSpacing: 0,
-      marginBottom: 6,
-    },
-    cardBody: {
-      marginTop: 2,
-    },
-    infoRow: {
-      alignItems: 'flex-start',
-      borderBottomColor: palette.border,
-      borderBottomWidth: 1,
-      flexDirection: 'row',
-      gap: 14,
-      justifyContent: 'space-between',
-      minHeight: 47,
-      paddingVertical: 12,
-    },
-    infoRowLast: {
-      borderBottomWidth: 0,
-      paddingBottom: 2,
-    },
-    infoLabel: {
-      color: palette.muted,
-      flex: 0.9,
-      fontSize: 14,
-      fontWeight: '700',
-      letterSpacing: 0,
-      lineHeight: 20,
-    },
-    infoValue: {
-      color: palette.text,
-      flex: 1.1,
-      fontSize: 14,
-      fontWeight: '900',
-      letterSpacing: 0,
-      lineHeight: 20,
-      textAlign: 'right',
-    },
-    actionList: {
-      gap: 10,
-      paddingTop: 6,
-    },
-    actionButton: {
-      alignItems: 'center',
-      backgroundColor: palette.background,
-      borderColor: palette.border,
-      borderRadius: 18,
-      borderWidth: 1,
-      flexDirection: 'row',
-      gap: 12,
-      minHeight: 58,
-      paddingHorizontal: 13,
-    },
-    actionIcon: {
-      alignItems: 'center',
-      backgroundColor: palette.softGreen,
-      borderRadius: 14,
-      height: 40,
-      justifyContent: 'center',
-      width: 40,
-    },
-    actionLabel: {
-      color: palette.text,
-      flex: 1,
-      fontSize: 15,
-      fontWeight: '900',
-      letterSpacing: 0,
-    },
-    logoutButton: {
-      alignItems: 'center',
-      backgroundColor: palette.redSoft,
-      borderColor: palette.red,
-      borderRadius: 22,
-      borderWidth: 1.5,
-      flexDirection: 'row',
-      gap: 10,
-      justifyContent: 'center',
-      marginTop: 20,
-      minHeight: 60,
-    },
-    logoutText: {
-      color: palette.red,
-      fontSize: 16,
-      fontWeight: '900',
-      letterSpacing: 0,
-    },
-  });
-}
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 20, paddingBottom: 42 },
+  topBar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
+  topTitle: { color: colors.text, fontSize: 21, fontWeight: '900' },
+  backButton: { alignItems: 'center', backgroundColor: colors.card, borderColor: colors.line, borderRadius: 17, borderWidth: 1, height: 46, justifyContent: 'center', width: 46 },
+  editButton: { alignItems: 'center', backgroundColor: colors.mint, borderRadius: 17, height: 46, justifyContent: 'center', width: 46 },
+  heroCard: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: 28, minHeight: 254, overflow: 'hidden', paddingTop: 29, shadowColor: colors.shadow, shadowOffset: { width: 0, height: 13 }, shadowOpacity: 0.24, shadowRadius: 20, elevation: 8 },
+  heroGlowOne: { backgroundColor: '#5DA760', borderRadius: 120, height: 220, opacity: 0.34, position: 'absolute', right: -76, top: -106, width: 220 },
+  heroGlowTwo: { backgroundColor: '#164D2A', borderRadius: 110, bottom: -112, height: 220, left: -80, opacity: 0.5, position: 'absolute', width: 220 },
+  avatarRing: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.45)', borderRadius: 53, borderWidth: 1, height: 106, justifyContent: 'center', width: 106 },
+  avatar: { alignItems: 'center', backgroundColor: '#E8F5E9', borderRadius: 44, height: 88, justifyContent: 'center', width: 88 },
+  avatarText: { color: colors.primary, fontSize: 29, fontWeight: '900' },
+  verifiedBadge: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 15, bottom: 0, height: 30, justifyContent: 'center', marginLeft: 62, position: 'absolute', top: 105, width: 30 },
+  name: { color: '#FFFFFF', fontSize: 25, fontWeight: '900', marginTop: 14 },
+  memberText: { color: '#D8EBD9', fontSize: 13, fontWeight: '700', marginTop: 5 },
+  farmerBadge: { alignItems: 'center', backgroundColor: 'rgba(11,50,27,0.42)', borderColor: 'rgba(223,243,212,0.28)', borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 6, marginTop: 15, paddingHorizontal: 13, paddingVertical: 7 },
+  farmerBadgeText: { color: '#E7F6E2', fontSize: 12, fontWeight: '900' },
+  sectionEyebrow: { color: colors.muted, fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginBottom: 10, marginTop: 25 },
+  snapshotGrid: { flexDirection: 'row', gap: 12 },
+  snapshotCard: { borderRadius: 20, flex: 1, minHeight: 137, padding: 15 },
+  cropCard: { backgroundColor: '#E8F5E9' },
+  landCard: { backgroundColor: '#FFF3E0' },
+  snapshotIcon: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 13, height: 39, justifyContent: 'center', width: 39 },
+  landIcon: { backgroundColor: '#FFF9F0' },
+  snapshotLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginTop: 14 },
+  snapshotValue: { color: colors.text, fontSize: 15, fontWeight: '900', marginTop: 5 },
+  sectionHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10, marginTop: 25 },
+  sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  editText: { color: colors.primary, fontSize: 14, fontWeight: '900' },
+  panel: { backgroundColor: colors.card, borderColor: colors.line, borderRadius: 21, borderWidth: 1, paddingHorizontal: 16, shadowColor: colors.shadow, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
+  detailRow: { alignItems: 'center', flexDirection: 'row', minHeight: 73 },
+  detailIcon: { alignItems: 'center', backgroundColor: colors.mint, borderRadius: 14, height: 42, justifyContent: 'center', width: 42 },
+  detailCopy: { flex: 1, marginLeft: 13 },
+  detailLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  detailValue: { color: colors.text, fontSize: 15, fontWeight: '900', marginTop: 3 },
+  divider: { backgroundColor: colors.line, height: 1, marginLeft: 55 },
+  settingRow: { alignItems: 'center', flexDirection: 'row', minHeight: 75 },
+  settingIcon: { alignItems: 'center', backgroundColor: colors.mint, borderRadius: 14, height: 43, justifyContent: 'center', width: 43 },
+  settingCopy: { flex: 1, marginLeft: 13 },
+  settingLabel: { color: colors.text, fontSize: 15, fontWeight: '900' },
+  settingDescription: { color: colors.muted, fontSize: 12, fontWeight: '600', marginTop: 3 },
+  logoutButton: { alignItems: 'center', backgroundColor: '#FFF3F2', borderColor: '#FFD4D0', borderRadius: 19, borderWidth: 1, flexDirection: 'row', gap: 9, justifyContent: 'center', marginTop: 25, minHeight: 57 },
+  logoutText: { color: colors.danger, fontSize: 16, fontWeight: '900' },
+  versionText: { color: colors.muted, fontSize: 11, fontWeight: '700', marginTop: 18, textAlign: 'center' },
+  pressed: { opacity: 0.72 },
+});

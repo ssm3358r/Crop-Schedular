@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { memo, useCallback, useEffect, useMemo } from 'react';
+import { memo, useCallback, useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -49,11 +49,6 @@ const quickActions = [
   { icon: 'bug-outline' as HomeIconName, label: 'Pests', color: '#E3F2FD', accent: '#2D76B9' },
 ] as const;
 
-const recentActivity = [
-  { icon: 'leaf', title: 'Cotton stage updated', meta: 'Boll development active' },
-  { icon: 'bell-alert-outline', title: 'Whitefly advisory viewed', meta: '2 hours ago' },
-] satisfies { icon: HomeIconName; title: string; meta: string }[];
-
 export const HomeDashboard = memo(function HomeDashboard({
   features,
   videos,
@@ -62,14 +57,11 @@ export const HomeDashboard = memo(function HomeDashboard({
 }: HomeDashboardProps) {
   const { session } = useAuth();
   const { width } = useWindowDimensions();
-  const farmerName =
-    session?.user.farmer_profile?.name?.trim() ||
-    [session?.user.first_name, session?.user.last_name].filter(Boolean).join(' ').trim() ||
-    'Farmer';
+  const farmerName = session?.user.first_name?.trim() || '';
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(18);
   const featureCardWidth = Math.min(Math.max(width * 0.84, 272), 520);
-  const { weather, loading, refreshing, error, refreshWeather } = useWeather();
+  const { weather, loading, refreshing, refreshWeather } = useWeather(session?.user.farmer_profile);
 
   useEffect(() => {
     opacity.value = withDelay(80, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
@@ -154,7 +146,7 @@ const renderProduct = useCallback(
         <AnimatedView style={animatedStyle}>
           <HomeHeader farmerName={farmerName} />
 
-          <WeatherCard weather={weather} loading={loading} errorMessage={error?.message} />
+          <WeatherCard weather={weather} loading={loading} />
 
           <SectionTitle title="Quick Actions" />
           <View style={styles.quickGrid}>
@@ -218,20 +210,6 @@ onPress={
             scrollEnabled={false}
           />
 
-          <SectionTitle title="Recent Activity" />
-          <View style={styles.activityList}>
-            {recentActivity.map((item) => (
-              <View key={item.title} style={styles.activityCard}>
-                <View style={styles.activityIcon}>
-                  <MaterialCommunityIcons name={item.icon} size={20} color={colors.primary} />
-                </View>
-                <View style={styles.activityCopy}>
-                  <Text style={styles.activityTitle}>{item.title}</Text>
-                  <Text style={styles.activityMeta}>{item.meta}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
         </AnimatedView>
       </ScrollView>
 
@@ -243,71 +221,27 @@ onPress={
 function WeatherCard({
   weather,
   loading,
-  errorMessage,
 }: {
   weather: WeatherData;
   loading: boolean;
-  errorMessage?: string;
 }) {
-  const statusText = useMemo(() => {
-    if (weather.isOffline) {
-      return `Offline Mode - Last updated ${weather.lastUpdated}`;
-    }
-
-    if (errorMessage && weather.source !== 'live') {
-      return errorMessage;
-    }
-
-    return `Last updated ${weather.lastUpdated}`;
-  }, [errorMessage, weather.isOffline, weather.lastUpdated, weather.source]);
-
   return (
     <View style={styles.weatherCard}>
       <View style={styles.weatherMain}>
         <View style={styles.weatherIcon}>
-          {loading ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : (
-            <MaterialCommunityIcons name={weather.icon} size={34} color={colors.primary} />
-          )}
+          {loading ? <ActivityIndicator color={colors.primary} /> : <MaterialCommunityIcons name={weather.icon} size={35} color={colors.primary} />}
         </View>
-<View style={styles.weatherCopy}>
-  <Text style={styles.weatherTemp}>
-    {loading ? '--' : weather.temperature}
-  </Text>
-
-  <Text style={styles.weatherPlace} numberOfLines={1}>
-    {weather.city}
-  </Text>
-
-  <Text style={styles.weatherStatus} numberOfLines={1}>
-    {statusText}
-  </Text>
-</View>
+        <View style={styles.weatherCopy}>
+          <Text style={styles.weatherTemperature}>{loading ? '--' : weather.temperature}</Text>
+          <Text numberOfLines={1} style={styles.weatherLocation}>{weather.city}</Text>
+          <Text style={styles.weatherUpdated}>Last updated {loading ? '--' : weather.lastUpdated}</Text>
+        </View>
       </View>
-      <View style={styles.weatherStats}>
-        <WeatherStat icon="water-percent" label="Humidity" value={weather.humidity} loading={loading} />
+      <View style={styles.humidityBlock}>
+        <MaterialCommunityIcons name="water-percent" size={22} color={colors.primary} />
+        <Text style={styles.humidityValue}>{loading ? '--' : weather.humidity}</Text>
+        <Text style={styles.humidityLabel}>Humidity</Text>
       </View>
-    </View>
-  );
-}
-
-function WeatherStat({
-  icon,
-  label,
-  value,
-  loading,
-}: {
-  icon: HomeIconName;
-  label: string;
-  value: string;
-  loading: boolean;
-}) {
-  return (
-    <View style={styles.weatherStat}>
-      <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
-      <Text style={styles.weatherStatValue}>{loading ? '--' : value}</Text>
-      <Text style={styles.weatherStatLabel}>{label}</Text>
     </View>
   );
 }
@@ -361,9 +295,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 14,
+    gap: 12,
     justifyContent: 'space-between',
-    padding: 16,
+    padding: 18,
     shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.08,
@@ -374,66 +308,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: 13,
     minWidth: 0,
   },
   weatherIcon: {
     alignItems: 'center',
     backgroundColor: colors.mint,
-    borderRadius: 20,
-    height: 56,
+    borderRadius: 22,
+    height: 64,
     justifyContent: 'center',
-    width: 56,
+    width: 64,
   },
   weatherCopy: {
     flex: 1,
     minWidth: 0,
   },
-  weatherTemp: {
+  weatherTemperature: {
     color: colors.text,
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '900',
-    letterSpacing: 0,
+    lineHeight: 35,
   },
-  weatherPlace: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 0,
-    marginTop: 2,
+  weatherLocation: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 1,
   },
-  weatherStatus: {
+  weatherUpdated: {
     color: colors.muted,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0,
-    marginTop: 3,
-    maxWidth: '100%',
+    marginTop: 4,
   },
-  weatherStats: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  weatherStat: {
+  humidityBlock: {
     alignItems: 'center',
     backgroundColor: '#FAFDFA',
-    borderRadius: 16,
-    minWidth: 82,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 18,
+    minWidth: 83,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
   },
-  weatherStatValue: {
+  humidityValue: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: 22,
     fontWeight: '900',
-    letterSpacing: 0,
-    marginTop: 2,
+    marginTop: 3,
   },
-  weatherStatLabel: {
+  humidityLabel: {
     color: colors.muted,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0,
     marginTop: 1,
   },
   quickGrid: {
@@ -495,43 +420,5 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingBottom: 2,
     paddingRight: 20,
-  },
-  activityList: {
-    gap: 12,
-    marginTop: 12,
-  },
-  activityCard: {
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.line,
-    borderRadius: 20,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 12,
-    padding: 14,
-  },
-  activityIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.mint,
-    borderRadius: 17,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-  },
-  activityCopy: {
-    flex: 1,
-  },
-  activityTitle: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0,
-  },
-  activityMeta: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 0,
-    marginTop: 3,
   },
 });
