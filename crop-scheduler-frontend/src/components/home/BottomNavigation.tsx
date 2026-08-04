@@ -13,16 +13,17 @@ type BottomNavigationProps = {
 
 export const BottomNavigation = memo(function BottomNavigation({ items }: BottomNavigationProps) {
   const openItem = (label: string) => {
-    if (label === 'Home') {
-      router.push('/');
-    }
+    const routes = {
+      Home: '/home',
+      Advisory: '/select-crop',
+      Videos: '/learning-center',
+      Products: '/ProductListScreen',
+      Profile: '/profile',
+    } as const;
 
-    if (label === 'Advisory') {
-      router.push('/select-crop');
-    }
-
-    if (label === 'Products') {
-      router.push('/ProductListScreen');
+    const route = routes[label as keyof typeof routes];
+    if (route) {
+      router.push(route);
     }
   };
 

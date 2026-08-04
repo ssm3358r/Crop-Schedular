@@ -27,7 +27,7 @@ export const HomeHeader = memo(function HomeHeader({ farmerName }: HomeHeaderPro
           <MaterialCommunityIcons name="account-circle-outline" size={34} color={colors.primary} />
         </View>
         <View style={styles.headerCopy}>
-          <Text style={styles.greeting}>Good Morning 👋</Text>
+          <Text style={styles.greeting}>Hello 👋</Text>
           <Text style={styles.farmerName}>{farmerName}</Text>
           <Text style={styles.date}>{currentDate}</Text>
         </View>

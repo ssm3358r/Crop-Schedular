@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getFarmLocation } from '@/constants/farmLocation';
+import type { FarmAddress } from '@/constants/farmLocation';
 import {
   fetchWeather,
   getUnavailableWeather,
@@ -48,7 +49,7 @@ function applyCachedState(weather: WeatherData, isOffline = false): WeatherData 
   };
 }
 
-export function useWeather() {
+export function useWeather(farmAddress?: Partial<FarmAddress> | null) {
   const [weather, setWeather] = useState<WeatherData>(() => getUnavailableWeather());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -92,7 +93,7 @@ export function useWeather() {
       setError(null);
 
       try {
-        const farmLocation = await getFarmLocation();
+        const farmLocation = await getFarmLocation(farmAddress);
 
         const weatherForFarm = await fetchWeather(farmLocation);
         const nextWeather = {
@@ -125,7 +126,7 @@ export function useWeather() {
         inFlightRef.current = false;
       }
     },
-    [loadCachedWeather]
+    [farmAddress?.district, farmAddress?.state, farmAddress?.village, loadCachedWeather]
   );
 
   useEffect(() => {
