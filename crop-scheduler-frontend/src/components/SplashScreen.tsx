@@ -40,7 +40,7 @@ export default function SplashScreen() {
         <View style={styles.logoShell}>
           <AnimatedImage source={logo} resizeMode="cover" style={styles.logo} />
         </View>
-        <Text style={styles.title}>Farm Prosperity Solutions</Text>
+        <Text style={styles.title}>Farm Prosperity Solution</Text>
         <Text style={styles.subtitle}>Smart farming, simply.</Text>
       </Animated.View>
 

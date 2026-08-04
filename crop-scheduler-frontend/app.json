@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "crop-scheduler-frontend",
+    "name": "Farm Prosperity Solution",
     "slug": "crop-scheduler-frontend",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/fps-logo.jpeg",
     "scheme": "cropschedulerfrontend",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/fps-logo.jpeg"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E8F5E9",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "foregroundImage": "./assets/images/fps-logo.jpeg",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -21,7 +21,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/fps-logo.jpeg"
     },
     "plugins": [
       "expo-router",
@@ -30,7 +30,7 @@
         {
           "backgroundColor": "#1B4332",
           "android": {
-            "image": "./assets/images/splash-icon.png",
+            "image": "./assets/images/fps-logo.jpeg",
             "imageWidth": 76
           }
         }

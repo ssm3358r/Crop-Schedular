@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-import type { AuthSession, FarmerLoginPayload, FarmerSignupPayload } from '@/types/auth';
+import type { AuthSession, FarmerLoginPayload, FarmerProfile, FarmerSignupPayload } from '@/types/auth';
 import { api, setApiAccessToken } from '@/utils/api';
 import { clearStoredSession, getStoredSession, storeSession } from '@/utils/auth-storage';
 
@@ -11,6 +11,7 @@ type AuthContextValue = {
   login: (payload: FarmerLoginPayload) => Promise<AuthSession>;
   signup: (payload: FarmerSignupPayload) => Promise<AuthSession>;
   logout: () => Promise<void>;
+  updateUser: (updatedFields: Partial<FarmerProfile>) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -69,6 +70,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await clearStoredSession();
   }
 
+  async function updateUser(updatedFields: Partial<FarmerProfile>) {
+    setSession((prevSession) => {
+      if (!prevSession) return prevSession;
+
+      const currentFarmer = prevSession.user.farmer_profile || {
+        id: prevSession.user.id,
+        name: prevSession.user.first_name || '',
+        phone: prevSession.user.username || '',
+        area: '',
+        state: '',
+        district: '',
+        village: '',
+        land_area: null,
+        crop: null,
+        crop_name: '',
+      };
+
+      const updatedFarmer: FarmerProfile = {
+        ...currentFarmer,
+        ...updatedFields,
+      };
+
+      const updatedSession: AuthSession = {
+        ...prevSession,
+        user: {
+          ...prevSession.user,
+          first_name: updatedFields.name ?? prevSession.user.first_name,
+          farmer_profile: updatedFarmer,
+        },
+      };
+
+      storeSession(updatedSession).catch(() => {});
+      return updatedSession;
+    });
+
+    try {
+      await api.patch('/auth/farmers/me/', updatedFields);
+    } catch {
+      // Ignore API errors for local state updates
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -78,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         signup,
         logout,
+        updateUser,
       }}>
       {children}
     </AuthContext.Provider>
